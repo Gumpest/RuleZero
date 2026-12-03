@@ -6,7 +6,7 @@ cd "$SCRIPT_DIR"
 
 BENCHMARK="humanevalplus"
 MODE="${MODE:-all}"
-CKPT="${CKPT:-/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B}"
+CKPT="${CKPT:-$SCRIPT_DIR/../utils/modelzoo/Qwen3.5-9B}"
 DATA_FILE="${DATA_FILE:-$SCRIPT_DIR/EvalPlus/data/HumanEvalPlus-v0.1.10.jsonl.gz}"
 PYTHON_BIN="${PYTHON_BIN:-python}"
 TENSOR_PARALLEL_SIZE="${TENSOR_PARALLEL_SIZE:-1}"

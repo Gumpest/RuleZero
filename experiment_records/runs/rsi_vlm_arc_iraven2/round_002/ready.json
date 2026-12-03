@@ -1,0 +1,91 @@
+{
+  "source_step": 12,
+  "parquet_sha256": "89c1ec6b1e12e0c33190acd77e16d9d465ed0ed84e55e80814c6b34991a25018",
+  "tasks": {
+    "iraven_mesh": {
+      "generate": {
+        "requested": 4000,
+        "records": 4000,
+        "valid_code": 3996
+      },
+      "verify": {
+        "eligible_raw": 5822,
+        "verified_total": 1143,
+        "accepted_new": 0,
+        "rejected_new": 0
+      },
+      "repair": {
+        "targeted": 1826,
+        "records": 1826,
+        "valid_code": 1826
+      },
+      "verify_repair": {
+        "eligible_raw": 5822,
+        "verified_total": 1143,
+        "accepted_new": 0,
+        "rejected_new": 0
+      },
+      "score": {
+        "verified": 1143,
+        "scored": 1143,
+        "errors": 0
+      },
+      "proposer": {
+        "proposer_sha256": "01320be3e15c2ce68ab03f22fca33abaa57769ecd377091357202d76306a7988",
+        "proposer_groups": {
+          "planner": 35,
+          "coder": 430
+        }
+      },
+      "export": {
+        "accepted": 863,
+        "train": 863,
+        "val": 0,
+        "train_val_family_overlap": false,
+        "split_fallback": false,
+        "frontier_before_cap": 874,
+        "accepted_families": 466,
+        "hard": 247,
+        "easy": 22,
+        "score_errors": 0,
+        "quality_rejected": 0,
+        "min_accepted_target": 1000,
+        "max_accepted": 4000,
+        "warning": "only 863 tasks met the strict 1..6/8 frontier; inspect rejections or generate more candidates",
+        "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_arc_iraven2/round_002/iraven_mesh/accepted_train.parquet",
+        "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_arc_iraven2/round_002/iraven_mesh/accepted_val.parquet"
+      }
+    }
+  },
+  "proposer": {
+    "proposer_sha256": "01320be3e15c2ce68ab03f22fca33abaa57769ecd377091357202d76306a7988",
+    "proposer_groups": {
+      "planner": 35,
+      "coder": 430
+    }
+  },
+  "export": {
+    "train": 863,
+    "val": 0,
+    "by_task": {
+      "iraven_mesh": {
+        "accepted": 863,
+        "train": 863,
+        "val": 0,
+        "train_val_family_overlap": false,
+        "split_fallback": false,
+        "frontier_before_cap": 874,
+        "accepted_families": 466,
+        "hard": 247,
+        "easy": 22,
+        "score_errors": 0,
+        "quality_rejected": 0,
+        "min_accepted_target": 1000,
+        "max_accepted": 4000,
+        "warning": "only 863 tasks met the strict 1..6/8 frontier; inspect rejections or generate more candidates",
+        "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_arc_iraven2/round_002/iraven_mesh/accepted_train.parquet",
+        "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_arc_iraven2/round_002/iraven_mesh/accepted_val.parquet"
+      }
+    }
+  }
+}

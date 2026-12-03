@@ -1,0 +1,45 @@
+{
+  "source_step": 12,
+  "parquet_sha256": "ab3a19f8fd2ab18edec102172282a5c9b1b9add76795411dd66746dbe4129521",
+  "generate": {
+    "requested": 4000,
+    "records": 4000,
+    "valid_code": 3643
+  },
+  "verify": {
+    "eligible_raw": 3643,
+    "verified_total": 1735,
+    "accepted_new": 1735,
+    "rejected_new": 1908
+  },
+  "score": {
+    "verified": 1735,
+    "scored": 1722,
+    "errors": 13
+  },
+  "proposer": {
+    "proposer_sha256": "b3f6162d8bbaa2dc8e26647f5db5fd5746d314b720662e2f83181e78b72e78a7",
+    "proposer_groups": {
+      "planner": 86,
+      "coder": 655
+    }
+  },
+  "export": {
+    "accepted": 566,
+    "train": 566,
+    "val": 0,
+    "train_val_family_overlap": false,
+    "split_fallback": false,
+    "frontier_before_cap": 566,
+    "accepted_families": 399,
+    "hard": 273,
+    "easy": 883,
+    "score_errors": 13,
+    "quality_rejected": 0,
+    "min_accepted_target": 1000,
+    "max_accepted": 4000,
+    "warning": "only 566 tasks met the strict 1..6/8 frontier; inspect rejections or generate more candidates",
+    "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer/runs/self_evolve_barc_v3_joint/round_002/accepted_train.parquet",
+    "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer/runs/self_evolve_barc_v3_joint/round_002/accepted_val.parquet"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "accepted": 447,
+  "train": 447,
+  "val": 0,
+  "train_val_family_overlap": false,
+  "split_fallback": false,
+  "frontier_before_cap": 447,
+  "accepted_families": 447,
+  "hard": 140,
+  "easy": 370,
+  "score_errors": 24,
+  "quality_rejected": 0,
+  "min_accepted_target": 286,
+  "max_accepted": 1143,
+  "export_capacity": {
+    "frontier_before_cap": 447,
+    "capacity_after_family_cap": 447,
+    "families": 447,
+    "hard": 140,
+    "easy": 370,
+    "score_errors": 24,
+    "quality_rejected": 0
+  },
+  "warning": null,
+  "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced_4b/round_002/dynamath/accepted_train.parquet",
+  "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced_4b/round_002/dynamath/accepted_val.parquet"
+}

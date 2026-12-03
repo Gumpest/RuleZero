@@ -1,0 +1,7 @@
+env_vars:
+  PYTHONPATH: "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu"
+  NCCL_PXN_DISABLE: "1"
+  TORCH_NCCL_AVOID_RECORD_STREAMS: "1"
+  CUDA_DEVICE_MAX_CONNECTIONS: "1"
+  HCCL_HOST_SOCKET_PORT_RANGE: "auto"
+  HCCL_NPU_SOCKET_PORT_RANGE: "auto"

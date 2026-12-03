@@ -1,0 +1,961 @@
+"""Round pipeline used by the train.sh + VerlClient training path."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import fcntl
+import gzip
+import hashlib
+import json
+import os
+import platform
+import sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import ExitStack
+from dataclasses import asdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Iterable
+
+from .arc import make_verl_record, solver_exact
+from .barc_grounding import DEFAULT_BARC_ROOT, build_prompt_provider
+from .memory import TaskMemory
+from .prompts import parse_candidate, parse_plan
+from .sandbox import SandboxConfig, bubblewrap_available
+from .verify import ValidationConfig, validate_candidate, visible_quality_error
+from .verl_client import Sampling, solver_messages
+
+DEFAULT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MODEL = DEFAULT_ROOT / "utils/modelzoo/Qwen3.5-9B"
+DEFAULT_COMMON = DEFAULT_ROOT / "utils/datazoo/BARC/seeds/common.py"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    records = []
+    with path.open(encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            try:
+                records.append(json.loads(line))
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"invalid JSONL at {path}:{line_number}") from exc
+    return records
+
+
+def _append_jsonl(path: Path, records: Iterable[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        for record in records:
+            handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _write_jsonl(path: Path, records: Iterable[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with temporary.open("w", encoding="utf-8") as handle:
+        for record in records:
+            handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+    temporary.replace(path)
+
+
+def _write_json(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def _write_json_gz(path: Path, value: Any) -> None:
+    """Atomically write compact gzip JSON for large token-level caches."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with gzip.open(temporary, "wt", encoding="utf-8", compresslevel=6) as handle:
+        json.dump(value, handle, ensure_ascii=False, separators=(",", ":"))
+    temporary.replace(path)
+
+
+def _jsonable(value: Any) -> Any:
+    if isinstance(value, Path):
+        return str(value)
+    if isinstance(value, dict):
+        return {key: _jsonable(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_jsonable(item) for item in value]
+    return value
+
+
+def _record_map(path: Path, key: str) -> dict[Any, dict[str, Any]]:
+    return {record[key]: record for record in _read_jsonl(path) if key in record}
+
+
+def _check_protocol(output: Path, name: str, protocol: dict, data_file: str) -> None:
+    path = output / f"{name}_protocol.json"
+    if (output / data_file).exists() and (not path.exists() or json.loads(path.read_text()) != protocol):
+        raise ValueError(f"{name} protocol changed; use a new output directory to avoid stale records")
+    _write_json(path, protocol)
+
+
+def _validator_sha256() -> str:
+    """Hash every source file that defines verification semantics."""
+    directory = Path(__file__).parent
+    names = ("verify.py", "memory.py", "sandbox.py", "sandbox_worker.py")
+    return hashlib.sha256(b"".join((directory / name).read_bytes() for name in names)).hexdigest()
+
+
+async def generate(args: argparse.Namespace, client) -> dict[str, int]:
+    from .rl import save_trajectory
+
+    output = args.output_dir
+    capture = getattr(args, "train_proposer", False)
+    prompt_provider = build_prompt_provider(args)
+    protocol = {
+        "model": args.model, "model_path": args.model_path, "seed": args.seed,
+        "run_id": args.run_id, "programs_per_plan": args.programs_per_plan,
+        "planner_temperature": args.planner_temperature, "coder_temperature": args.coder_temperature,
+        "planner_max_tokens": args.planner_max_tokens, "coder_max_tokens": args.coder_max_tokens,
+        "top_p": args.top_p, "memory_file": str(args.memory_file),
+        "plans_per_group": args.plans_per_group, "train_proposer": capture,
+        "source_step": getattr(args, "source_global_step", None),
+        **prompt_provider.protocol(),
+    }
+    _check_protocol(output, "generation", protocol, "raw_candidates.jsonl")
+    raw_path = output / "raw_candidates.jsonl"
+    plans_path = output / "plans.jsonl"
+    latest = _record_map(raw_path, "candidate_id")
+    # A malformed model output is a training sample, not a reason to resample.
+    completed = latest if capture else {key: value for key, value in latest.items() if value.get("status") == "ok"}
+    saved_plans = {int(key): value for key, value in _record_map(plans_path, "plan_id").items()}
+    memory = TaskMemory(args.memory_file)
+    planner_sampling = Sampling(args.planner_temperature, args.planner_max_tokens, args.top_p)
+    coder_sampling_base = Sampling(args.coder_temperature, args.coder_max_tokens, args.top_p)
+    num_plans = (args.num_candidates + args.programs_per_plan - 1) // args.programs_per_plan
+
+    async def complete(packet, sampling, seed, names):
+        if not capture:
+            texts = await client.complete(packet.messages, sampling, seed=seed, enable_thinking=False)
+            return [(text, {}) for text in texts]
+        trajectories = await client.complete_with_trajectories(
+            packet.messages, sampling, seed=seed, enable_thinking=False
+        )
+        return [(t["text"], save_trajectory(output, name, packet.messages, sampling, t, args.source_global_step))
+                for name, t in zip(names, trajectories, strict=True)]
+
+    async def one_plan(plan_id: int) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+        condition = plan_id // args.plans_per_group
+        context = memory.context(args.run_id, args.seed + condition)
+        ids = [
+            (variant, plan_id * args.programs_per_plan + variant)
+            for variant in range(args.programs_per_plan)
+            if plan_id * args.programs_per_plan + variant < args.num_candidates
+        ]
+        missing = [(variant, index) for variant, index in ids if f"cand_{index:07d}" not in completed]
+        if not missing:
+            return None, []
+        plan_record = saved_plans.get(plan_id)
+        plan: dict[str, Any] | None = plan_record.get("plan") if plan_record else None
+        new_plan_record = None
+        if capture and plan_record and plan is None:
+            return None, [{"candidate_id": f"cand_{index:07d}", "plan_id": plan_id, "variant": variant,
+                           "status": "planner_error", "error": plan_record["error"], "created_at": _now()}
+                          for variant, index in missing]
+        if plan is None:
+            response, trajectory = None, {}
+            try:
+                planner_packet = prompt_provider.planner(condition, args.seed + condition, context)
+                response, trajectory = (await complete(
+                    planner_packet, planner_sampling, args.seed + plan_id, [f"plan_{plan_id:07d}"]
+                ))[0]
+                plan = parse_plan(response)
+                new_plan_record = {
+                    "plan_id": plan_id,
+                    "status": "ok",
+                    "plan": plan,
+                    "response": response,
+                    "created_at": _now(),
+                    "parent_task_ids": [item["task_id"] for item in context],
+                    "proposal_mode": prompt_provider.mode,
+                    "retrieved_seed_ids": list(planner_packet.seed_ids),
+                    "motif": planner_packet.motif,
+                    "concept_lens": planner_packet.concept_lens,
+                    **trajectory,
+                }
+            except Exception as exc:
+                error = f"{type(exc).__name__}: {exc}"
+                records = [
+                    {
+                        "candidate_id": f"cand_{index:07d}",
+                        "plan_id": plan_id,
+                        "variant": variant,
+                        "status": "planner_error",
+                        "error": error,
+                        "created_at": _now(),
+                    }
+                    for variant, index in missing
+                ]
+                return {"plan_id": plan_id, "status": "parse_error" if response is not None else "error",
+                        "error": error, "response": response, **trajectory}, records
+        coder_packet = None
+        try:
+            coder_sampling = Sampling(
+                coder_sampling_base.temperature,
+                coder_sampling_base.max_tokens,
+                coder_sampling_base.top_p,
+                n=len(missing),
+            )
+            coder_packet = prompt_provider.coder(plan, 0 if capture else missing[0][0])
+            # A resumed JSONL append can leave a completed prefix of this group.
+            coder_seed = args.seed + 1_000_000 + plan_id + (missing[0][0] if capture else 0)
+            responses = await complete(coder_packet, coder_sampling, coder_seed,
+                                       [f"cand_{index:07d}" for _, index in missing])
+        except Exception as exc:
+            responses = []
+            api_error = f"{type(exc).__name__}: {exc}"
+        records = []
+        for position, (variant, index) in enumerate(missing):
+            base = {
+                "candidate_id": f"cand_{index:07d}",
+                "plan_id": plan_id,
+                "variant": variant,
+                "plan": plan,
+                "parent_task_ids": (plan_record or new_plan_record or {}).get("parent_task_ids", []),
+                "retrieval": {
+                    "planner_seed_ids": (plan_record or new_plan_record or {}).get(
+                        "retrieved_seed_ids", []
+                    ),
+                    "coder_seed_ids": list(coder_packet.seed_ids) if coder_packet else [],
+                    "motif": (plan_record or new_plan_record or {}).get("motif", ""),
+                    "concept_lens": (plan_record or new_plan_record or {}).get(
+                        "concept_lens", ""
+                    ),
+                },
+                "generation": {
+                    "proposal_mode": prompt_provider.mode,
+                    "model": args.model,
+                    "model_path": args.model_path,
+                    "run_id": args.run_id,
+                    "planner_sampling": asdict(planner_sampling),
+                    "coder_sampling": asdict(coder_sampling_base),
+                },
+                "created_at": _now(),
+            }
+            if position >= len(responses):
+                base.update(status="coder_api_error", error=locals().get("api_error", "server returned too few choices"))
+            else:
+                response, trajectory = responses[position]
+                base.update(trajectory)
+                base["response"] = response
+                try:
+                    description, code = parse_candidate(response)
+                    base.update(status="ok", description=description, code=code)
+                except Exception as exc:
+                    base.update(status="parse_error", error=f"{type(exc).__name__}: {exc}")
+            records.append(base)
+        return new_plan_record, records
+
+    tasks = [asyncio.create_task(one_plan(plan_id)) for plan_id in range(num_plans)]
+    finished = 0
+    for future in asyncio.as_completed(tasks):
+        plan_record, records = await future
+        if plan_record is not None:
+            _append_jsonl(plans_path, [plan_record])
+        _append_jsonl(raw_path, records)
+        finished += len(records)
+        if finished and (finished % 100 == 0 or finished == args.num_candidates - len(completed)):
+            print(f"[generate] wrote {finished} new candidates", flush=True)
+    all_records = _record_map(raw_path, "candidate_id")
+    return {
+        "requested": args.num_candidates,
+        "records": len(all_records),
+        "valid_code": sum(record.get("status") == "ok" for record in all_records.values()),
+    }
+
+
+def verify(args: argparse.Namespace) -> dict[str, int]:
+    output = args.output_dir
+    _check_protocol(output, "validation", {
+        key: _jsonable(getattr(args, key)) for key in (
+            "seed", "common_path", "sandbox", "train_pairs", "hidden_pairs",
+            "max_grid_dim", "min_changed_pairs", "min_unique_inputs",
+            "min_unique_outputs", "min_color_equivariance",
+        )
+    } | {"validator_sha256": _validator_sha256()}, "verified_tasks.jsonl")
+    raw = [
+        record
+        for record in _record_map(output / "raw_candidates.jsonl", "candidate_id").values()
+        if record.get("status") == "ok"
+    ]
+    verified_path = output / "verified_tasks.jsonl"
+    rejected_path = output / "rejected_candidates.jsonl"
+    completed = set(_record_map(verified_path, "candidate_id")) | set(_record_map(rejected_path, "candidate_id"))
+    existing_verified = _read_jsonl(verified_path)
+    memory = TaskMemory(args.memory_file)
+    known = existing_verified + memory.previous(args.run_id)
+    keys = ("program_hash", "structural_hash", "behavior_hash", "task_hash", "task_fingerprint")
+    seen = {key: {item[key] for item in known if key in item} for key in keys}
+    sandbox = SandboxConfig(
+        common_path=args.common_path,
+        mode=args.sandbox,
+        timeout_seconds=args.sandbox_timeout,
+        cpu_seconds=args.sandbox_cpu_seconds,
+        memory_mb=args.sandbox_memory_mb,
+    )
+    validation = ValidationConfig(
+        train_pairs=args.train_pairs,
+        test_pairs=1,
+        hidden_pairs=args.hidden_pairs,
+        max_dim=args.max_grid_dim,
+        min_changed_pairs=args.min_changed_pairs,
+        min_unique_inputs=args.min_unique_inputs,
+        min_unique_outputs=args.min_unique_outputs,
+        min_color_equivariance=args.min_color_equivariance,
+    )
+    pending = [record for record in raw if record["candidate_id"] not in completed]
+
+    def one(record: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
+        try:
+            return validate_candidate(record, sandbox, validation, args.seed), None
+        except Exception as exc:
+            return record, f"{type(exc).__name__}: {exc}"
+
+    accepted_new = 0
+    rejected_new = 0
+    with ThreadPoolExecutor(max_workers=args.verify_workers) as pool:
+        futures = {pool.submit(one, record): record for record in pending}
+        for future in as_completed(futures):
+            record = futures[future]
+            try:
+                candidate, error = future.result()
+            except Exception as exc:  # defensive: worker orchestration failure
+                candidate, error = record, f"{type(exc).__name__}: {exc}"
+            if error is None:
+                reason = None
+                for key in keys:
+                    if candidate[key] in seen[key]:
+                        reason = f"duplicate_{key}"
+                        break
+                if reason is None:
+                    for key in keys:
+                        seen[key].add(candidate[key])
+                    _append_jsonl(verified_path, [candidate])
+                    accepted_new += 1
+                else:
+                    error = reason
+            if error is not None:
+                _append_jsonl(
+                    rejected_path,
+                    [{"candidate_id": record["candidate_id"], "stage": "verify", "error": error}],
+                )
+                rejected_new += 1
+            processed = accepted_new + rejected_new
+            if processed and (processed % 100 == 0 or processed == len(pending)):
+                print(f"[verify] processed {processed}/{len(pending)}, accepted {accepted_new}", flush=True)
+    memory.update(_read_jsonl(verified_path), {}, args.run_id, args.model_path)
+    return {
+        "eligible_raw": len(raw),
+        "verified_total": len(_read_jsonl(verified_path)),
+        "accepted_new": accepted_new,
+        "rejected_new": rejected_new,
+    }
+
+
+async def score(args: argparse.Namespace, client) -> dict[str, int]:
+    output = args.output_dir
+    verified = _read_jsonl(output / "verified_tasks.jsonl")
+    difficulty_path = output / "difficulty.jsonl"
+    protocol = {
+        "version": 3, "model": args.model, "model_path": args.model_path,
+        "source_global_step": getattr(args, "source_global_step", None),
+        "temperature": args.solver_temperature, "top_p": args.solver_top_p,
+        "max_tokens": args.solver_max_tokens, "samples": args.solver_samples,
+        "enable_thinking": args.enable_thinking, "seed": args.seed,
+        "input": "arc_agi_multimodal", "parser": "arc_symbol_reward",
+        "image_patch_size": args.image_patch_size,
+        "mm_min_pixels": args.mm_min_pixels, "mm_max_pixels": args.mm_max_pixels,
+        "input_code_sha256": hashlib.sha256(
+            Path(__file__).with_name("arc.py").read_bytes()
+            + (Path(__file__).parents[1] / "examples/data_preprocess/arc_agi.py").read_bytes()
+            + (Path(__file__).parents[1] / "examples/reward_function/arc_symbol_reward.py").read_bytes()
+        ).hexdigest(),
+    }
+    _check_protocol(output, "solver", protocol, "difficulty.jsonl")
+    latest = _record_map(difficulty_path, "task_id")
+
+    def has_valid_trajectory(record: dict[str, Any]) -> bool:
+        path = record.get("trajectory_file")
+        checksum = record.get("trajectory_sha256")
+        if not path or not checksum:
+            return False
+        cache_path = Path(path)
+        return cache_path.is_file() and hashlib.sha256(cache_path.read_bytes()).hexdigest() == checksum
+
+    def terminal(record: dict[str, Any]) -> bool:
+        if record.get("status") == "ok":
+            return not getattr(args, "require_trajectory_cache", False) or has_valid_trajectory(record)
+        if record.get("status") == "timeout":
+            return True
+        if "timeout" in str(record.get("error", "")).lower():
+            return True
+        # Backward compatibility: older runs recorded per-sample timeouts as
+        # partial, or whole-task SDK timeouts as api_error. Treat both as
+        # terminal so timeout plays are never retried.
+        return any(
+            attempt.get("request_status") == "timeout"
+            for attempt in record.get("attempts", [])
+        )
+
+    completed = {key: value for key, value in latest.items() if terminal(value)}
+    pending = [record for record in verified if record["task_id"] not in completed]
+    sampling = Sampling(args.solver_temperature, args.solver_max_tokens, args.solver_top_p, n=1)
+    sample_gate = asyncio.Semaphore(args.api_concurrency)
+
+    async def solve_sample(
+        messages: list[dict[str, Any]], expected: Any, seed: int, sample_index: int
+    ) -> dict[str, Any]:
+        try:
+            # Start the wall-clock limit only after this sample reaches the
+            # concurrency gate; queued samples should not time out while waiting.
+            async with sample_gate:
+                complete = getattr(client, "complete_with_trajectories", client.complete)
+                batch = await asyncio.wait_for(complete(messages, sampling, seed=seed), timeout=args.solver_timeout)
+            if not batch:
+                raise RuntimeError("server returned no choices")
+            completion = batch[0]
+            trajectory = completion if isinstance(completion, dict) else None
+            response = trajectory["text"] if trajectory is not None else completion
+            exact, parsed, parse_error = solver_exact(response, expected)
+            result = {
+                "sample_index": sample_index,
+                "request_status": "ok",
+                "exact": exact,
+                "parsed": parsed,
+                "parse_error": parse_error,
+                "response": response,
+            }
+            if trajectory is not None:
+                result["_trajectory"] = {key: trajectory[key] for key in (
+                    "prompt_ids", "response_ids", "response_mask",
+                    "rollout_log_probs", "stop_reason", "source_global_step",
+                )}
+            return result
+        except asyncio.TimeoutError:
+            error = f"solver sample exceeded {args.solver_timeout:g}s wall timeout"
+            return {
+                "sample_index": sample_index,
+                "request_status": "timeout",
+                "exact": False,
+                "parsed": None,
+                "parse_error": None,
+                "response": "",
+                "error": error,
+            }
+        except Exception as exc:
+            request_status = (
+                "timeout" if "timeout" in type(exc).__name__.lower() else "api_error"
+            )
+            return {
+                "sample_index": sample_index,
+                "request_status": request_status,
+                "exact": False,
+                "parsed": None,
+                "parse_error": None,
+                "response": "",
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+
+    async def one(index: int, item: dict[str, Any]) -> dict[str, Any]:
+        try:
+            messages = await asyncio.to_thread(solver_messages, item["task"], args.image_patch_size)
+            expected = item["task"]["test"][0]["output"]
+            attempts = await asyncio.gather(
+                *(
+                    solve_sample(
+                        messages,
+                        expected,
+                        args.seed + 2_000_000 + index * args.solver_samples + sample_index,
+                        sample_index,
+                    )
+                    for sample_index in range(args.solver_samples)
+                )
+            )
+            completed_samples = sum(attempt["request_status"] == "ok" for attempt in attempts)
+            failed_samples = args.solver_samples - completed_samples
+            timed_out_samples = sum(
+                attempt["request_status"] == "timeout" for attempt in attempts
+            )
+            successes = sum(bool(attempt["exact"]) for attempt in attempts)
+            if failed_samples == 0:
+                status = "ok"
+            elif timed_out_samples:
+                status = "timeout"
+            else:
+                status = "partial"
+            result = {
+                "task_id": item["task_id"],
+                "candidate_id": item["candidate_id"],
+                "status": status,
+                "successes": successes,
+                "samples": args.solver_samples,
+                "success_rate": successes / args.solver_samples,
+                "completed_samples": completed_samples,
+                "failed_samples": failed_samples,
+                "attempts": attempts,
+                "model": args.model,
+                "model_path": args.model_path,
+                "sampling": asdict(sampling),
+                "solver_timeout": args.solver_timeout,
+                "scored_at": _now(),
+            }
+            trajectories = [attempt.pop("_trajectory", None) for attempt in attempts]
+            if status == "ok" and all(trajectory is not None for trajectory in trajectories):
+                prompt_ids = trajectories[0]["prompt_ids"]
+                if any(trajectory["prompt_ids"] != prompt_ids for trajectory in trajectories):
+                    raise ValueError("solver samples for one task used different prompt token IDs")
+                source_step = getattr(args, "source_global_step", None)
+                if source_step is not None and any(
+                    trajectory["source_global_step"] != source_step for trajectory in trajectories
+                ):
+                    raise ValueError("solver trajectories came from an unexpected policy step")
+                cache_path = (output / "solver_trajectories" / f"{item['task_id']}.json.gz").resolve()
+                cache_record = {
+                    "version": 1,
+                    "task_id": item["task_id"],
+                    "source_global_step": source_step,
+                    "prompt_ids": prompt_ids,
+                    "responses": [
+                        {key: trajectory[key] for key in (
+                            "response_ids", "response_mask", "rollout_log_probs", "stop_reason",
+                        )}
+                        for trajectory in trajectories
+                    ],
+                    "sampling": asdict(sampling),
+                    "enable_thinking": args.enable_thinking,
+                    "image_patch_size": args.image_patch_size,
+                    "mm_min_pixels": args.mm_min_pixels,
+                    "mm_max_pixels": args.mm_max_pixels,
+                }
+                _write_json_gz(cache_path, cache_record)
+                result["trajectory_file"] = str(cache_path)
+                result["trajectory_sha256"] = hashlib.sha256(cache_path.read_bytes()).hexdigest()
+                result["trajectory_source_step"] = cache_record["source_global_step"]
+            return result
+        except Exception as exc:
+            return {
+                "task_id": item["task_id"],
+                "candidate_id": item["candidate_id"],
+                "status": "api_error",
+                "error": f"{type(exc).__name__}: {exc}",
+                "scored_at": _now(),
+            }
+
+    tasks = [asyncio.create_task(one(index, item)) for index, item in enumerate(pending)]
+    done = 0
+    fully_scored = 0
+    timed_out = 0
+    partial = 0
+    task_errors = 0
+    sample_ok = 0
+    sample_timeouts = 0
+    sample_api_errors = 0
+    for future in asyncio.as_completed(tasks):
+        result = await future
+        _append_jsonl(difficulty_path, [result])
+        done += 1
+        status = result.get("status")
+        fully_scored += int(status == "ok")
+        timed_out += int(status == "timeout")
+        partial += int(status == "partial")
+        task_errors += int(status not in {"ok", "timeout", "partial"})
+        for attempt in result.get("attempts", []):
+            request_status = attempt.get("request_status")
+            sample_ok += int(request_status == "ok")
+            sample_timeouts += int(request_status == "timeout")
+            sample_api_errors += int(request_status == "api_error")
+        if done % args.score_log_every == 0 or done == len(tasks):
+            print(
+                f"[score] processed {done}/{len(tasks)}, fully_scored {fully_scored}, "
+                f"timed_out {timed_out}, partial {partial}, errors {task_errors}, "
+                f"samples: ok {sample_ok}, timeout {sample_timeouts}, "
+                f"api_error {sample_api_errors}",
+                flush=True,
+            )
+    records = list(_record_map(difficulty_path, "task_id").values())
+    return {
+        "verified": len(verified),
+        "scored": sum(record.get("status") == "ok" for record in records),
+        "errors": sum(record.get("status") != "ok" for record in records),
+    }
+
+
+def _balanced_frontier(items: list[dict[str, Any]], limit: int, samples: int, max_per_family: int = 8) -> list[dict[str, Any]]:
+    """Round-robin families, preferring tasks nearest 50% model success."""
+    target = samples / 2
+    families: dict[str, list[dict[str, Any]]] = {}
+    for item in items:
+        families.setdefault(item["family_id"], []).append(item)
+    for values in families.values():
+        values.sort(key=lambda item: (abs(item["difficulty"]["successes"] - target), item["task_hash"]))
+        del values[max_per_family:]
+    selected = []
+    family_ids = sorted(families)
+    while family_ids and len(selected) < limit:
+        remaining = []
+        for family_id in family_ids:
+            if families[family_id] and len(selected) < limit:
+                selected.append(families[family_id].pop(0))
+            if families[family_id]:
+                remaining.append(family_id)
+        family_ids = remaining
+    return selected
+
+
+def _train_val_split(
+    items: list[dict[str, Any]], val_fraction: float
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], bool]:
+    """Deterministically hold out whole plan families when possible."""
+    if not items or val_fraction == 0:
+        return items, [], False
+    if len(items) == 1:
+        # Keeps a one-task smoke run trainable and is reported as a fallback.
+        return items, items, True
+    target = max(1, min(len(items) - 1, round(len(items) * val_fraction)))
+    families: dict[str, list[dict[str, Any]]] = {}
+    for item in items:
+        families.setdefault(item["family_id"], []).append(item)
+    ordered = sorted(families, key=lambda value: hashlib.sha256(value.encode()).hexdigest())
+    val_families: set[str] = set()
+    val_count = 0
+    for family_id in ordered:
+        family_size = len(families[family_id])
+        if val_count < target and val_count + family_size < len(items):
+            val_families.add(family_id)
+            val_count += family_size
+    if not val_families:
+        ordered_items = sorted(items, key=lambda item: item["task_hash"])
+        val_ids = {item["task_id"] for item in ordered_items[:target]}
+        train = [item for item in items if item["task_id"] not in val_ids]
+        val = [item for item in items if item["task_id"] in val_ids]
+        return train, val, True
+    train = [item for item in items if item["family_id"] not in val_families]
+    val = [item for item in items if item["family_id"] in val_families]
+    return train, val, False
+
+
+def _parquet_schema(pa):
+    return pa.schema(
+        [
+            pa.field("data_source", pa.string()),
+            pa.field("prompt", pa.list_(pa.struct([pa.field("role", pa.string()), pa.field("content", pa.string())]))),
+            pa.field("images", pa.list_(pa.struct([pa.field("bytes", pa.binary())]))),
+            pa.field("ability", pa.string()),
+            pa.field(
+                "reward_model",
+                pa.struct([pa.field("style", pa.string()), pa.field("ground_truth", pa.string())]),
+            ),
+            pa.field(
+                "extra_info",
+                pa.struct(
+                    [
+                        pa.field("index", pa.int64()),
+                        pa.field("split", pa.string()),
+                        pa.field("task_id", pa.string()),
+                        pa.field("family_id", pa.string()),
+                        pa.field("task_hash", pa.string()),
+                        pa.field("solver_successes", pa.int64()),
+                        pa.field("solver_samples", pa.int64()),
+                        pa.field("rollout_cache_path", pa.string()),
+                        pa.field("rollout_cache_sha256", pa.string()),
+                        pa.field("rollout_source_step", pa.int64()),
+                    ]
+                ),
+            ),
+        ]
+    )
+
+
+def export(args: argparse.Namespace) -> dict[str, Any]:
+    output = args.output_dir
+    verified = _record_map(output / "verified_tasks.jsonl", "task_id")
+    difficulty = _record_map(output / "difficulty.jsonl", "task_id")
+    frontier = []
+    easy = hard = score_errors = quality_rejected = 0
+    for task_id, item in verified.items():
+        if visible_quality_error(item["task"]):
+            quality_rejected += 1
+            continue
+        score_record = difficulty.get(task_id)
+        if not score_record or score_record.get("status") != "ok":
+            score_errors += 1
+            continue
+        successes = int(score_record["successes"])
+        merged = {**item, "difficulty": score_record}
+        if args.frontier_min <= successes <= args.frontier_max:
+            frontier.append(merged)
+        elif successes < args.frontier_min:
+            hard += 1
+        else:
+            easy += 1
+    accepted = _balanced_frontier(frontier, args.max_accepted, args.solver_samples, args.max_per_family)
+    if getattr(args, "require_trajectory_cache", False):
+        missing = [item["task_id"] for item in accepted if not item["difficulty"].get("trajectory_file")]
+        if missing:
+            raise ValueError(f"{len(missing)} accepted tasks are missing reusable solver trajectories")
+        for item in accepted:
+            score_record = item["difficulty"]
+            cache_path = Path(score_record["trajectory_file"])
+            if not cache_path.is_file() or hashlib.sha256(cache_path.read_bytes()).hexdigest() != score_record.get(
+                "trajectory_sha256"
+            ):
+                raise ValueError(f"solver trajectory cache is missing or corrupt: {cache_path}")
+    TaskMemory(args.memory_file).update(list(verified.values()), difficulty, args.run_id, args.model_path)
+    accepted_path = output / "accepted_tasks.jsonl"
+    _write_jsonl(accepted_path, accepted)
+
+    train_items, val_items, split_fallback = _train_val_split(accepted, args.val_fraction)
+    parquet_path = output / "accepted_train.parquet"
+    val_parquet_path = output / "accepted_val.parquet"
+    try:
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+    except ImportError as exc:
+        raise RuntimeError("pyarrow is required for parquet export: uv pip install pyarrow") from exc
+    schema = _parquet_schema(pa)
+    train_records = [make_verl_record(item, index, "train") for index, item in enumerate(train_items)]
+    val_records = [make_verl_record(item, index, "val") for index, item in enumerate(val_items)]
+    for records, path in ((train_records, parquet_path), (val_records, val_parquet_path)):
+        temporary = path.with_suffix(".tmp")
+        pq.write_table(pa.Table.from_pylist(records, schema=schema), temporary)
+        temporary.replace(path)
+    warning = None
+    if len(accepted) < args.min_accepted:
+        warning = (
+            f"only {len(accepted)} tasks met the strict {args.frontier_min}..{args.frontier_max}/"
+            f"{args.solver_samples} frontier; inspect rejections or generate more candidates"
+        )
+        print(f"[export] WARNING: {warning}", file=sys.stderr)
+    summary = {
+        "accepted": len(accepted),
+        "train": len(train_items),
+        "val": len(val_items),
+        "train_val_family_overlap": bool(
+            {item["family_id"] for item in train_items} & {item["family_id"] for item in val_items}
+        ),
+        "split_fallback": split_fallback,
+        "frontier_before_cap": len(frontier),
+        "accepted_families": len({item["family_id"] for item in accepted}),
+        "hard": hard,
+        "easy": easy,
+        "score_errors": score_errors,
+        "quality_rejected": quality_rejected,
+        "min_accepted_target": args.min_accepted,
+        "max_accepted": args.max_accepted,
+        "warning": warning,
+        "parquet": str(parquet_path),
+        "val_parquet": str(val_parquet_path),
+    }
+    _write_json(output / "export_summary.json", summary)
+    return summary
+
+
+def _manifest(args: argparse.Namespace, stages: dict[str, Any]) -> None:
+    manifest_path = args.output_dir / "manifest.json"
+    try:
+        previous = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        previous = {}
+    configuration = dict(previous.get("configuration", {}))
+    configuration.update(
+        {key: _jsonable(value) for key, value in vars(args).items() if key != "func"}
+    )
+    combined_stages = dict(previous.get("stages", {}))
+    combined_stages.update(stages)
+    manifest = {
+        "version": 1,
+        "updated_at": _now(),
+        "command": args.command,
+        "configuration": configuration,
+        "environment": {
+            "python": platform.python_version(),
+            "platform": platform.platform(),
+            "bubblewrap_available": bubblewrap_available(),
+        },
+        "stages": combined_stages,
+    }
+    _write_json(manifest_path, manifest)
+
+
+def _add_shared(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--output-dir", type=Path, default=Path("proposer/runs/qwen35_arc_mvp"))
+    parser.add_argument("--seed", type=int, default=20260902)
+    parser.add_argument("--memory-file", type=Path, help="shared task memory across rounds")
+    parser.add_argument("--run-id", default="")
+    parser.add_argument("--model-path", default=str(DEFAULT_MODEL), help="actual HF weights for provenance")
+
+
+def _add_rollout(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--mm-min-pixels", type=int, default=50176)
+    parser.add_argument("--mm-max-pixels", type=int, default=180000)
+    parser.add_argument("--model", default=str(DEFAULT_MODEL), help="in-memory policy identifier for provenance")
+    parser.add_argument("--api-concurrency", type=int, default=16)
+    parser.add_argument("--top-p", type=float, default=0.95)
+    thinking = parser.add_mutually_exclusive_group()
+    thinking.add_argument("--enable-thinking", action="store_true", dest="enable_thinking", help="enable solver thinking")
+    thinking.add_argument("--disable-thinking", action="store_false", dest="enable_thinking", help="disable solver thinking")
+    parser.set_defaults(enable_thinking=True)
+
+
+def _add_generate(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--num-candidates", type=int, default=2000)
+    parser.add_argument("--programs-per-plan", type=int, default=4)
+    parser.add_argument("--plans-per-group", type=int, default=1)
+    parser.add_argument("--proposal-mode", choices=("native", "barc_v3"), default="native")
+    parser.add_argument("--barc-root", type=Path, default=DEFAULT_BARC_ROOT)
+    parser.add_argument("--barc-seed-sha256")
+    parser.add_argument("--abstract-examples", type=int, default=3)
+    parser.add_argument("--code-examples", type=int, default=2)
+    parser.add_argument("--max-exemplar-chars", type=int, default=6500)
+    parser.add_argument("--planner-temperature", type=float, default=0.9)
+    parser.add_argument("--planner-max-tokens", type=int, default=4096)
+    parser.add_argument("--coder-temperature", type=float, default=0.7)
+    parser.add_argument("--coder-max-tokens", type=int, default=8192)
+
+
+def _add_verify(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--common-path", type=Path, default=DEFAULT_COMMON)
+    parser.add_argument("--sandbox", choices=("auto", "bwrap", "subprocess"), default="auto")
+    parser.add_argument("--sandbox-timeout", type=float, default=30.0)
+    parser.add_argument("--sandbox-cpu-seconds", type=int, default=20)
+    parser.add_argument("--sandbox-memory-mb", type=int, default=2048)
+    parser.add_argument("--verify-workers", type=int, default=8)
+    parser.add_argument("--train-pairs", type=int, default=3)
+    parser.add_argument("--hidden-pairs", type=int, default=4)
+    parser.add_argument("--max-grid-dim", type=int, default=30)
+    parser.add_argument("--min-changed-pairs", type=int, default=6)
+    parser.add_argument("--min-unique-inputs", type=int, default=6)
+    parser.add_argument("--min-unique-outputs", type=int, default=2)
+    parser.add_argument("--min-color-equivariance", type=float, default=0.0)
+
+
+def _add_score(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--image-patch-size", type=int, default=16)
+    parser.add_argument("--solver-samples", type=int, default=8)
+    parser.add_argument("--solver-temperature", type=float, default=1.0)
+    parser.add_argument("--solver-top-p", type=float, default=1.0)
+    parser.add_argument("--solver-max-tokens", type=int, default=49152)
+    parser.add_argument(
+        "--solver-timeout",
+        type=float,
+        default=1800.0,
+        help="hard wall-clock timeout in seconds for each solver sample",
+    )
+    parser.add_argument(
+        "--score-log-every",
+        type=int,
+        default=10,
+        help="print score progress after this many completed tasks",
+    )
+
+
+def _add_export(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--max-per-family", type=int, default=8)
+    parser.add_argument("--frontier-min", type=int, default=1)
+    parser.add_argument("--frontier-max", type=int, default=6)
+    parser.add_argument("--min-accepted", type=int, default=500)
+    parser.add_argument("--max-accepted", type=int, default=1500)
+    parser.add_argument("--val-fraction", type=float, default=0.0)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    for name in ("generate", "verify", "score", "export", "all"):
+        child = subparsers.add_parser(name)
+        _add_shared(child)
+        if name in {"generate", "score", "all"}:
+            _add_rollout(child)
+        if name in {"generate", "all"}:
+            _add_generate(child)
+        if name in {"verify", "all"}:
+            _add_verify(child)
+        if name in {"score", "all"}:
+            _add_score(child)
+        if name in {"export", "all"}:
+            _add_export(child)
+        if name == "export":
+            child.add_argument("--solver-samples", type=int, default=8)
+    return parser
+
+
+def _validate_args(args: argparse.Namespace) -> None:
+    positive = [
+        name
+        for name in (
+            "num_candidates",
+            "programs_per_plan",
+            "plans_per_group",
+            "abstract_examples",
+            "code_examples",
+            "max_exemplar_chars",
+            "solver_samples",
+            "solver_timeout",
+            "score_log_every",
+            "verify_workers",
+            "train_pairs",
+            "max_per_family",
+        )
+        if hasattr(args, name) and getattr(args, name) <= 0
+    ]
+    if positive:
+        raise SystemExit(f"these arguments must be positive: {', '.join(positive)}")
+    if hasattr(args, "frontier_max") and args.frontier_min > args.frontier_max:
+        raise SystemExit("--frontier-min must be <= --frontier-max")
+    if hasattr(args, "frontier_max") and args.frontier_max > args.solver_samples:
+        raise SystemExit("--frontier-max cannot exceed --solver-samples")
+    if hasattr(args, "max_accepted") and args.min_accepted > args.max_accepted:
+        raise SystemExit("--min-accepted cannot exceed --max-accepted")
+    if hasattr(args, "val_fraction") and not 0 <= args.val_fraction < 1:
+        raise SystemExit("--val-fraction must be in [0, 1)")
+
+
+def main(argv: list[str] | None = None, *, client=None) -> int:
+    args = build_parser().parse_args(argv)
+    args.run_id = args.run_id or str(args.output_dir.resolve())
+    _validate_args(args)
+    if args.command in {"generate", "score", "all"} and client is None:
+        raise SystemExit(
+            "generation and scoring require the VerlClient injected by proposer/train.sh"
+        )
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    with ExitStack() as stack:
+        lock_paths = [args.output_dir / ".pipeline.lock"]
+        if args.memory_file:
+            args.memory_file.parent.mkdir(parents=True, exist_ok=True)
+            lock_paths.append(args.memory_file.with_suffix(".lock"))
+        for path in lock_paths:
+            lock = stack.enter_context(path.open("a"))
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        stages: dict[str, Any] = {}
+        if args.command in {"generate", "all"}:
+            stages["generate"] = asyncio.run(generate(args, client))
+        if args.command in {"verify", "all"}:
+            stages["verify"] = verify(args)
+        if args.command in {"score", "all"}:
+            stages["score"] = asyncio.run(score(args, client))
+        if args.command in {"export", "all"}:
+            stages["export"] = export(args)
+        _manifest(args, stages)
+    print(json.dumps(stages, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

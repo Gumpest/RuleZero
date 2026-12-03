@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
-CKPT="${CKPT:-$SCRIPT_DIR/../modelzoo/Qwen3.5-9B}"
+CKPT="${CKPT:-$SCRIPT_DIR/../utils/modelzoo/Qwen3.5-9B}"
 DATA_ROOT="${DATA_ROOT:-$SCRIPT_DIR/DA-2K/data}"
 MODE="${MODE:-all}"
 MANIFEST="$SCRIPT_DIR/DA-2K/manifest.json"

@@ -1,0 +1,161 @@
+{
+  "contract": "dynamath_v3_semantic_freedom",
+  "freedom_score": "3/5",
+  "declared_freedom": 0.6,
+  "effective_freedom": 0.3018213505129353,
+  "effective_freedom_target": 0.48,
+  "effective_freedom_target_met": false,
+  "conditional_choice_entropy": {
+    "rule": 0.474884350229415,
+    "multiplier": 0.5350311762816348,
+    "offset": 0.49919122605362665
+  },
+  "verified": 557,
+  "eligible": 557,
+  "rejected": 0,
+  "violation_counts": {},
+  "free_axis_value_histograms": {
+    "rule": {
+      "bar_max": 14,
+      "bar_mean": 100,
+      "bar_range": 20,
+      "bar_sum": 42,
+      "line_intercept": 64,
+      "line_slope": 76,
+      "line_value": 29,
+      "rectangle_area": 40,
+      "rectangle_perimeter": 36,
+      "right_triangle_hypotenuse": 64,
+      "triangle_area": 72
+    },
+    "multiplier": {
+      "-1": 90,
+      "-2": 69,
+      "-3": 86,
+      "1": 16,
+      "2": 205,
+      "3": 91
+    },
+    "offset": {
+      "-1": 8,
+      "-10": 19,
+      "-11": 22,
+      "-12": 16,
+      "-2": 18,
+      "-3": 17,
+      "-4": 25,
+      "-5": 24,
+      "-6": 23,
+      "-7": 17,
+      "-8": 32,
+      "-9": 17,
+      "0": 2,
+      "1": 14,
+      "10": 24,
+      "11": 26,
+      "12": 22,
+      "2": 24,
+      "3": 35,
+      "4": 31,
+      "5": 26,
+      "6": 26,
+      "7": 35,
+      "8": 26,
+      "9": 28
+    }
+  },
+  "free_axis_menu_rank_histograms": {
+    "rule": {
+      "0": 374,
+      "1": 98,
+      "2": 53,
+      "3": 32
+    },
+    "multiplier": {
+      "0": 363,
+      "1": 83,
+      "2": 111
+    },
+    "offset": {
+      "0": 343,
+      "1": 142,
+      "2": 53,
+      "3": 15,
+      "4": 4
+    }
+  },
+  "choice_rank_tuple_histogram": {
+    "0/0/0": 189,
+    "0/0/1": 58,
+    "0/0/2": 15,
+    "0/0/3": 5,
+    "0/1/0": 20,
+    "0/1/1": 14,
+    "0/1/2": 7,
+    "0/1/3": 2,
+    "0/2/0": 43,
+    "0/2/1": 10,
+    "0/2/2": 8,
+    "0/2/3": 3,
+    "1/0/0": 28,
+    "1/0/1": 18,
+    "1/0/2": 6,
+    "1/1/0": 11,
+    "1/1/1": 8,
+    "1/1/2": 4,
+    "1/1/3": 1,
+    "1/2/0": 7,
+    "1/2/1": 12,
+    "1/2/2": 2,
+    "1/2/4": 1,
+    "2/0/0": 16,
+    "2/0/1": 5,
+    "2/0/2": 1,
+    "2/0/3": 1,
+    "2/1/0": 4,
+    "2/1/1": 2,
+    "2/1/2": 3,
+    "2/1/4": 1,
+    "2/2/0": 7,
+    "2/2/1": 7,
+    "2/2/2": 3,
+    "2/2/3": 2,
+    "2/2/4": 1,
+    "3/0/0": 13,
+    "3/0/1": 4,
+    "3/0/2": 3,
+    "3/0/3": 1,
+    "3/1/0": 3,
+    "3/1/1": 3,
+    "3/2/0": 2,
+    "3/2/1": 1,
+    "3/2/2": 1,
+    "3/2/4": 1
+  },
+  "unique_choice_rank_tuples": 46,
+  "locked_axis_histograms": {
+    "topic": {
+      "chart": 176,
+      "function": 169,
+      "geometry": 212
+    },
+    "value_band": {
+      "large": 146,
+      "medium": 231,
+      "small": 180
+    },
+    "palette": {
+      "blue": 131,
+      "green": 141,
+      "orange": 138,
+      "purple": 147
+    },
+    "layout": {
+      "grid": 263,
+      "plain": 294
+    }
+  },
+  "selection_file": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_iraven_dynamath_ppg2_new/round_002/dynamath/solver_eligible_v3.jsonl",
+  "selection_file_sha256": "5d456c1bb8048ad8c6e78258b1285f4a7349b1e4f15aec3d34c0b5063fa0f688",
+  "ordered_task_ids_sha256": "cfd1edabd9c6ca4ad85f51100fde6bf47b0cba2b67da7cdb1191f33dcf89a6f0"
+}

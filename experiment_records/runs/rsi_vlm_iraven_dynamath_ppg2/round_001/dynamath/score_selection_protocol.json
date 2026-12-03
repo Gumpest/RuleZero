@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "proposal_mode": "dynamath_constrained_choice_v3",
+  "selection_file": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_iraven_dynamath_ppg2/round_001/dynamath/solver_eligible_v3.jsonl",
+  "selection_file_sha256": "5dbe933eef9543f3ddf3356ccb0239d8e316692397f132a5a077c3a1bbce55b0",
+  "selected": 1483,
+  "ordered_task_ids_sha256": "5723c4f41722d66b65e9f2682c01694014a369d84ebcaad2a71ed738adde5113"
+}

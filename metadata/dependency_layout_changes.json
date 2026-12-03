@@ -1,0 +1,339 @@
+{
+  "previous_dependency_directory": "ARC-Zero",
+  "dependency_directory": "utils",
+  "config_paths_relative_to": "repository root",
+  "historical_record_paths": "preserved as originally recorded",
+  "active_file_changes": [
+    {
+      "file": "README.md",
+      "previous_sha256": "292b56a512b52a37710acc609de7f3c89bb3ff87f7d2a619059c72b63ebfdd18",
+      "current_sha256": "bf90d64b22011f626c6c62ff997994943159fcb357851c49515c786841e99c87"
+    },
+    {
+      "file": "README_打包说明.md",
+      "previous_sha256": "d95f6ef20611617d3db15f313d7008142456de34efa3833e18bde3777f08c5e4",
+      "current_sha256": "d955716bd5ab7ea3c00d70fee329c69451926fae7f009457e1179c478f0520fc"
+    },
+    {
+      "file": "eval/README.md",
+      "previous_sha256": "83e3c38e3a576b7f4496ee69120bdfd429de550cbb98638466c646162d04b53d",
+      "current_sha256": "8d253b8193ca26baf4a8fdf4b74886f598c6dc420ad2cb984f453fe2547332c9"
+    },
+    {
+      "file": "eval/eval_babyvision.sh",
+      "previous_sha256": "68f6c8151fbd924653d9f7619dcc3c4358491a338bdbb2a9c30603cd262b4b5a",
+      "current_sha256": "f41689bee0c44b19454b25b4a94c316c9af15cc5731b45309c5ec0915965828e"
+    },
+    {
+      "file": "eval/eval_da2k.sh",
+      "previous_sha256": "32d95e0e77b9a4b7315bcc0f946fc2c26d983f0fba53c2ac73ec3af0a19b65a4",
+      "current_sha256": "de0e423edcb48562930a369a7fc66d19241e558f6636947879c0db7396f6e438"
+    },
+    {
+      "file": "eval/eval_erqa.sh",
+      "previous_sha256": "e8b6a78cb894074dcb689413ade764ddf30497a58a89867625fbd34e802c0185",
+      "current_sha256": "ff14d3528b2b99314d2135f7841cd7d10b6f595c1dddc5621475cbcb26d8a235"
+    },
+    {
+      "file": "eval/eval_hallusionbench.sh",
+      "previous_sha256": "04ec8dbe405d0492f6fe7295396e6f770d302f08142365207e21377015318852",
+      "current_sha256": "a77ca53121536aa29cdbfd3d47ba02585f718f3b609bc38a3d8b47d443d13c7a"
+    },
+    {
+      "file": "eval/eval_humanevalplus.sh",
+      "previous_sha256": "a453b61aecfe65d6b9c7d584a1ac0c73b4d984cc06b9ee326420ffcf3b298666",
+      "current_sha256": "30bbae2b2f190f9d6389986dea9c7dbe6df47023a41bc8b908992b47cae23670"
+    },
+    {
+      "file": "eval/eval_livecodebench.sh",
+      "previous_sha256": "8d55718782999dd9539d7e03ab79a82168760a44a615f54a2e41b3fd5662bd37",
+      "current_sha256": "08c8fa781c6a5472025c21c90b186794dd0e200f61d341fc0bdee1df104bba11"
+    },
+    {
+      "file": "eval/eval_logicvista.sh",
+      "previous_sha256": "c4d49096335549b31b16b1483f177a615b163482b4fb7961075be0e2a3764d8b",
+      "current_sha256": "f57eebb6187b7b50c402ae47fdac5743bd9e3a5644381aa157152cffde385140"
+    },
+    {
+      "file": "eval/eval_marvel.sh",
+      "previous_sha256": "159a119d10be9d103f876e3e953b522d676fd4f9edd56a2cacd6422dff347098",
+      "current_sha256": "cc83516b36c6e425c3f07341ad7d22770f11a4e3e01184de48fa7245f673c4e1"
+    },
+    {
+      "file": "eval/eval_mathverse.sh",
+      "previous_sha256": "df8bf945dee20940e8218f008aa22b62e1682b9685974ce7d54d316d512545a8",
+      "current_sha256": "01897df27a69dc25448aca19727f2e0bd27f23bf4d575662ed4956eef2d1faf7"
+    },
+    {
+      "file": "eval/eval_mathvista.sh",
+      "previous_sha256": "4ac44843ccbd7964f2d606d063e78edbd8c4e830b1eb4d1c891657c8ceb5f5bf",
+      "current_sha256": "cbe9d54f47f2d577d68f55398ee40545474951552a9253dceefed5f708dbbf5f"
+    },
+    {
+      "file": "eval/eval_mbppplus.sh",
+      "previous_sha256": "b9c7a91f502bd3b2ae1967098381415c685592ecc8cb38f88ed47658335712e0",
+      "current_sha256": "49abe91afe73a481b1cd07484dea2674214ad88bba95a7e791128f966346e6ec"
+    },
+    {
+      "file": "eval/eval_mmmu.sh",
+      "previous_sha256": "331ffc5106a9fbf06f4acd2a1647c8808caa74983bfe4028eafa6f28a6c23fd6",
+      "current_sha256": "0c4497fe8c09dc50bb73279bb7a0ff85ccba813dc7033241eb3e5dd97267e2d7"
+    },
+    {
+      "file": "eval/eval_mmmu_pro.sh",
+      "previous_sha256": "5649b1031240caaf7f5a6f094314636b7618066123087d05bdd8fb6f1573fafc",
+      "current_sha256": "ad75e613f114954d249bf393c407b530d05bcfe5c674876b8319cca486de9186"
+    },
+    {
+      "file": "eval/eval_mmsi_bench.sh",
+      "previous_sha256": "944a354f75728a1e2ca07cfea2b87448f433c752ff37536b03a911a4227d6281",
+      "current_sha256": "127a9d88c0355d7a1b573f2f2e80e2f69191a381b5a50eee21525b68d570fea1"
+    },
+    {
+      "file": "eval/eval_perceptionbench.sh",
+      "previous_sha256": "fd7b1435ed86eabf9f9075816c250be9c5bf209522fe62b8cbc8a0848cf6babc",
+      "current_sha256": "34a74574d634ff43fccb98e1da0563e8a206bd852a2abbd52d7fb09671bf0117"
+    },
+    {
+      "file": "eval/eval_visulogic.sh",
+      "previous_sha256": "4c4cc769f1a8dd438eb4224357735ace75f4218cbda983e3a3a0d46f4dc8bd05",
+      "current_sha256": "28f5a14c1a33dfc5fc63d369221d8ab3bc865b31bf0c1d3ce602df323d6df8df"
+    },
+    {
+      "file": "eval/eval_wemath.sh",
+      "previous_sha256": "2e186e18eda2ab01315dba936beb056507184ad5f8944e1c6d8f56759a6adde8",
+      "current_sha256": "114ab35139bd72444d8fc6716351e56ebe22a1655b68c5b5da45f67135c44d1f"
+    },
+    {
+      "file": "eval/run2.sh",
+      "previous_sha256": "1afa909468a25f072402e7ab6ae3501671716d6b98dcfaa01255b241c529f19f",
+      "current_sha256": "56b1b260a5558344cb8d0750a378715d7c6270d91d1033b01a41f0818e57e85f"
+    },
+    {
+      "file": "eval/run_inference_base_model.sh",
+      "previous_sha256": "47891affc6aaef03987b6ae91735f2e117e6f7b35af2f739a2d297732556f2ae",
+      "current_sha256": "d958ed159e637c2184617931d85e538b468a256dcdab415b752e1a77ab73d3b2"
+    },
+    {
+      "file": "metadata/verl_npu_core_files.txt",
+      "previous_sha256": "34cb27b4164fc9ab77cf0c39c3c9b42949564b54c59c6bacdcab109015ef1a1b",
+      "current_sha256": "3cfa37378a165ada374b8b64e21ffa8e818a6966d299c74e46630f9faa414fc4"
+    },
+    {
+      "file": "metadata/verl_npu_external_dependencies.txt",
+      "previous_sha256": "576bf3d12cd7c6790ab308e71d8607dd50ea9955d5b825fc6d586ae32a30b3de",
+      "current_sha256": "cebff091525544176d9e6b2c54858abf412ad23579a9eea6f46bd089258c05d4"
+    },
+    {
+      "file": "metadata/verl_npu_retention_audit.md",
+      "previous_sha256": "34c452afc158d77db97d033ad8a36e3f182f131899ca1986dae62773cf666cf2",
+      "current_sha256": "d69924f626a23c1b78f5dfdf48445b029b4426f63fba945788250f4aecc83057"
+    },
+    {
+      "file": "verl_npu/examples/data_preprocess/arc_agi.py",
+      "previous_sha256": "ab27fda37a33ec247f90b698cab927e1dfb5b17e846512aef6c64aa133094547",
+      "current_sha256": "681871a79d490a5025c0982f8e570b991547aa17c66fa5f9965a3c0e79a6a706"
+    },
+    {
+      "file": "verl_npu/proposer/README.md",
+      "previous_sha256": "1a5b272d1967ab802cb191adf6881eeb94d457a9211b9e31fb88b1bd37fd4185",
+      "current_sha256": "f3ae367acef490d4479cbc041ba23d9005c99eef211b0a58ca35c2639438cd0b"
+    },
+    {
+      "file": "verl_npu/proposer/barc_grounding.py",
+      "previous_sha256": "0c558fe047399fad8d4fedf961001f6ddbcf28d95fbc9f36b49d3b39207f16b1",
+      "current_sha256": "7b827ad733157197c2824b187e1c1887345e6d8aa983213088431abedf8fb2cc"
+    },
+    {
+      "file": "verl_npu/proposer/evolve.py",
+      "previous_sha256": "1f0096b3c43ea306771dd97e69e669f30763e7ede87fd6d8a1d447287ae216a8",
+      "current_sha256": "6bddafbc54a73d486b495f4a314117a357c5e9610c40af105e2da05e57725af9"
+    },
+    {
+      "file": "verl_npu/proposer/main_ppo.py",
+      "previous_sha256": "b580c8e54a19a96e5c6e48fdc3f51cd33f96cf09689ff438565df3943f96bca8",
+      "current_sha256": "3f23041b1014c5ad24b36dbe7fd7f108bee7ba0bb1aebaf1d792bf32c5a0ceba"
+    },
+    {
+      "file": "verl_npu/proposer/pipeline.py",
+      "previous_sha256": "c2a73e1c5680eae260b487e70205ad5d3e52e07c17420e84a2773b514151db6e",
+      "current_sha256": "36ac8e51615bde3693b3ac7329e7b39ea513a4b5461bca5f2a9d632a8e959228"
+    },
+    {
+      "file": "verl_npu/proposer/rsi_vlm.json",
+      "previous_sha256": "cbfce8a7aa4b12d3aeff0b126b04228e8e7e01627f7883594dc16e2d3db62bbd",
+      "current_sha256": "404cbf6868a05faee5acd3ea00c7361666bcd6749ef06bd8977b5dc254069114"
+    },
+    {
+      "file": "verl_npu/proposer/tests/test_barc_grounding.py",
+      "previous_sha256": "53a9a25e52cdf4ec221b7dfca7e61ea3f63a939964cbe05c2ba4864f755d878e",
+      "current_sha256": "ae1a7b92a3a570572cfcba5cd274eaa653f6c7eeabc8a7245cf3b430f68b4023"
+    },
+    {
+      "file": "verl_npu/proposer/tests/test_sandbox.py",
+      "previous_sha256": "a70e394a95fbab315e820a44a9b7049a68ca01802dc568b9324c7c1f9ebfdda6",
+      "current_sha256": "64bd986521d669a14543044abf87f7f0eeb515e616094a6933d250e5608be17e"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven/README.md",
+      "previous_sha256": "583827fee8882589d530fbe07ade5eb656b0045f8d953d0f6dfa14337c5589f2",
+      "current_sha256": "2428adeecb68bf0f2f1c188471192a46cb73c909d121049ecb862d0953598ae0"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven/barc_grounding.py",
+      "previous_sha256": "f64daa2502d99b69033c02805126d88da71e9f6a210c0a8c939cab3b984358d0",
+      "current_sha256": "c63baf5bf76df3a5b716dcd5fc697c89ef658dee8415fa151476e9e3fde488a1"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven/evolve.py",
+      "previous_sha256": "0643b1360c7da12ba6ef5de01ddddc616e022ef4bf2f1ff6a37576f62d71990b",
+      "current_sha256": "748d5241902d6ffdbd6bda3e7e9d03283bf2038477a709c22aa584907bf1690c"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven/main_ppo.py",
+      "previous_sha256": "bbac47ac945e07b2a3c18ba18b7db0372eae65878d43bf954adb363a33856a7e",
+      "current_sha256": "ebdeebbe24587f232edb94d7c2eeecf58e59a78cf15d88e54b0c31bc8991cef7"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven/mathvista.py",
+      "previous_sha256": "66a571857f5b1256dfdd0334fa522612bddc009c09fcaa97453f58c861580b8c",
+      "current_sha256": "fd1ae363e1372b149c7f8c1dd2a4e76a8c8b215d5503622add4ac40d9f5850ef"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven/pipeline.py",
+      "previous_sha256": "3190a9165fb23857dd40ab35a9b8d945d783c8ae1f4970646a008fb80531a8d5",
+      "current_sha256": "7a5d7a309658a6aae6d7be579f0a25b0adba884a21515716620748f89a20ba61"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven/rsi_vlm.json",
+      "previous_sha256": "c34e0ae4378058942ebb333263a35a9d6d4e37f42eb61dba40c59e1aa3c79285",
+      "current_sha256": "0ea212e9262c6e6258115b2821bd67582613d26fb22fc5b9bfffbf74b12966c3"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven/tests/test_barc_grounding.py",
+      "previous_sha256": "2ae50c96079713f456974c9e695043f0a0300b2285cc9905f748c59cc76b380d",
+      "current_sha256": "04731330c5fd49cd7f5f2acbd2b33afc2e3756a19f9e193cfd835f8ccc66f737"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven/tests/test_raven.py",
+      "previous_sha256": "35d02e97712563a22cdaf637a0d6b6f489d644b2ab9ea9a3057fb2ef1f0cb0e6",
+      "current_sha256": "68f616dc85cf82d142994d96b9a0f1cde1e675f613d8a952948a20f6d281c17a"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven/tests/test_sandbox.py",
+      "previous_sha256": "76bacd24af451189021162fbd16955f01236bfa471ba3569d1ed6248b8349287",
+      "current_sha256": "bbda6546e26618fe921529ecbeb6d5b6c984295a0f96b0d029695e2adaa65ceb"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math/README.md",
+      "previous_sha256": "c01134108536679ac6c7eb2b75c0e3b65552728eb0e5d9966b53cd03fd8454e8",
+      "current_sha256": "0129986a5b672a2a537b96abcb3485899ab2a9d8fc1c93bb6400396897c229ed"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math/barc_grounding.py",
+      "previous_sha256": "f64daa2502d99b69033c02805126d88da71e9f6a210c0a8c939cab3b984358d0",
+      "current_sha256": "c63baf5bf76df3a5b716dcd5fc697c89ef658dee8415fa151476e9e3fde488a1"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math/evolve.py",
+      "previous_sha256": "9eee734eaedd6d7cdc1a55c1062bc99f286c1e7227b9d13894a3f455aa06edd4",
+      "current_sha256": "a211efe56e94647a9d533e8e32699ba5c4116ef35c002f96ef9f70de01dab092"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math/main_ppo.py",
+      "previous_sha256": "bbac47ac945e07b2a3c18ba18b7db0372eae65878d43bf954adb363a33856a7e",
+      "current_sha256": "ebdeebbe24587f232edb94d7c2eeecf58e59a78cf15d88e54b0c31bc8991cef7"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math/mathvista.py",
+      "previous_sha256": "66a571857f5b1256dfdd0334fa522612bddc009c09fcaa97453f58c861580b8c",
+      "current_sha256": "fd1ae363e1372b149c7f8c1dd2a4e76a8c8b215d5503622add4ac40d9f5850ef"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math/pipeline.py",
+      "previous_sha256": "fc014d98965583da099e094dfd7f906a584883a8de203e422e738ab66660f826",
+      "current_sha256": "350df768d140415d18739a3a41d70ba56d3af1e869ca029a21995a9807f88ad1"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math/rsi_vlm.json",
+      "previous_sha256": "64c0c5db91ce533fd6044133812ae4a114b127132c7a1d417680b88dc59bbac7",
+      "current_sha256": "4c1bee7578ef22cce3cba3e39c981e6578bde5aee463e70ea0bbc231d5f7cef3"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math/tests/test_barc_grounding.py",
+      "previous_sha256": "8e50e0799bdc70e394df1c66d9a7141893c9266117741318335fa95a0762dc6c",
+      "current_sha256": "e4451fb079b078fcaa69a22820107503fb88feb2a85e6a5bcf089ff7a70880c3"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math/tests/test_raven.py",
+      "previous_sha256": "7c4173d313f73be7b085440f9b3ccd3af8338dfffe604743162fc397e1c41a6d",
+      "current_sha256": "dee3b03b0ea04bd57fe02a2a188526b9b881d22397740b452a269a86f37b1239"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math/tests/test_sandbox.py",
+      "previous_sha256": "66e2a80a1f035c719ba842fcd1d6b3c8e8aca741d5802decb0911ed7b06cb647",
+      "current_sha256": "33b0509f325ccabdf2efca498cb95d9c83b45180d062c3a55e4ac5e866930477"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/README.md",
+      "previous_sha256": "ff209a0eb536555fdfc2814a6484460cc59ae59b688bb3ee3d23ca558e9a4611",
+      "current_sha256": "70520b53c48af04d547e15ef5adf205bea85a8cc20e45a4808ce9869c32dd28c"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/arc_prompts.py",
+      "previous_sha256": "4abc14b701bfdfd26c6f88e172c6c4cb4a8acff95ed58e218d774f4db02a98f7",
+      "current_sha256": "97b6f53f16c925da40784a385f86708308836546b793d52af1400f6847aaa63d"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/barc_grounding.py",
+      "previous_sha256": "f64daa2502d99b69033c02805126d88da71e9f6a210c0a8c939cab3b984358d0",
+      "current_sha256": "c63baf5bf76df3a5b716dcd5fc697c89ef658dee8415fa151476e9e3fde488a1"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/evolve.py",
+      "previous_sha256": "9eee734eaedd6d7cdc1a55c1062bc99f286c1e7227b9d13894a3f455aa06edd4",
+      "current_sha256": "a211efe56e94647a9d533e8e32699ba5c4116ef35c002f96ef9f70de01dab092"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/main_ppo.py",
+      "previous_sha256": "bbac47ac945e07b2a3c18ba18b7db0372eae65878d43bf954adb363a33856a7e",
+      "current_sha256": "ebdeebbe24587f232edb94d7c2eeecf58e59a78cf15d88e54b0c31bc8991cef7"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/mathvista.py",
+      "previous_sha256": "66a571857f5b1256dfdd0334fa522612bddc009c09fcaa97453f58c861580b8c",
+      "current_sha256": "fd1ae363e1372b149c7f8c1dd2a4e76a8c8b215d5503622add4ac40d9f5850ef"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/pipeline.py",
+      "previous_sha256": "aa69b93fd7de627df3807b4dbd35ad7d7e0ad6dce4e2dd9bf50647da0d440550",
+      "current_sha256": "2bb8d9ee81081cc429efdc615319f5bfd48553074c4ef1389efa2e9d6f098a5e"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/rsi_vlm.json",
+      "previous_sha256": "e2a54fda3f85fc73e98df0faed73b510a833e098938e0e3ec8e24f6e90beeec1",
+      "current_sha256": "d9556d14470b432f7d9de6190663c1b12a3caca04bbd4d97463e371891a547e1"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/tests/test_barc_grounding.py",
+      "previous_sha256": "83995ab25d56bf1e7034a81bc268e187ffaaa7017a7b34b7e18ac91bdceaf952",
+      "current_sha256": "9e4de48da243ddc202197d66b8da80f3b5b8a5f802bef7e446fb974295710ff9"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/tests/test_raven.py",
+      "previous_sha256": "e8cdb7c1053a498d5567f247c3756764e953402cc9a1c6edc4586280df32c1aa",
+      "current_sha256": "3e9d7a675a2fb9ac38e0998b594915faaa5fb9c21480ab10e8dd334cbb6c80b9"
+    },
+    {
+      "file": "verl_npu/proposer_arc_raven_math_visual_reward/tests/test_sandbox.py",
+      "previous_sha256": "912fc09f2591844c55bf36ae09111e5820ddb07932709a5f0bdc050f190b253d",
+      "current_sha256": "8fc21fbdb1f9387e71e85c3e9fb9c6285d03fd009b6b9fbfc54873da1b725975"
+    },
+    {
+      "file": "verl_npu/ray_platform_qwen3_5_9b_arc_megatron.sh",
+      "previous_sha256": "7e695d98654410082dbc5790ec1cb52051e3e9b1879c1ad0b1cdc2432e06c9ed",
+      "current_sha256": "97813fe401f5bce197bce3e554fbedb16c8216db97c7f2c862f37f109e8189db"
+    }
+  ],
+  "new_path_resolver": "verl_npu/verl/utils/project_paths.py"
+}

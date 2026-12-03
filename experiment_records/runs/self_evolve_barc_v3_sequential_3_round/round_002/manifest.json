@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "updated_at": "2026-10-10T16:29:06.699782+00:00",
+  "command": "all",
+  "configuration": {
+    "command": "all",
+    "output_dir": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer/runs/self_evolve_barc_v3_sequential_3_round/round_002",
+    "seed": 120260917,
+    "memory_file": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer/runs/self_evolve_barc_v3_sequential_3_round/task_memory.json",
+    "run_id": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer/runs/self_evolve_barc_v3_sequential_3_round/round_002",
+    "model_path": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B@step_12",
+    "mm_min_pixels": 50176,
+    "mm_max_pixels": 180000,
+    "model": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B@step_12",
+    "api_concurrency": 32,
+    "top_p": 1.0,
+    "enable_thinking": true,
+    "num_candidates": 4000,
+    "programs_per_plan": 4,
+    "plans_per_group": 4,
+    "proposal_mode": "barc_v3",
+    "barc_root": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/datazoo/BARC",
+    "barc_seed_sha256": "fc0fd40c976fc4dec62dfa02f4ceb6f31492b575681f58fbfb662a9f74d5e015",
+    "abstract_examples": 3,
+    "code_examples": 2,
+    "max_exemplar_chars": 6500,
+    "planner_temperature": 0.7,
+    "planner_max_tokens": 4096,
+    "coder_temperature": 0.7,
+    "coder_max_tokens": 8192,
+    "common_path": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/datazoo/BARC/seeds/common.py",
+    "sandbox": "subprocess",
+    "sandbox_timeout": 30.0,
+    "sandbox_cpu_seconds": 20,
+    "sandbox_memory_mb": 2048,
+    "verify_workers": 8,
+    "train_pairs": 3,
+    "hidden_pairs": 4,
+    "max_grid_dim": 30,
+    "min_changed_pairs": 6,
+    "min_unique_inputs": 6,
+    "min_unique_outputs": 2,
+    "min_color_equivariance": 0.0,
+    "image_patch_size": 16,
+    "solver_samples": 8,
+    "solver_temperature": 1.0,
+    "solver_top_p": 1.0,
+    "solver_max_tokens": 49152,
+    "solver_timeout": 1800.0,
+    "score_log_every": 10,
+    "max_per_family": 8,
+    "frontier_min": 1,
+    "frontier_max": 6,
+    "min_accepted": 1000,
+    "max_accepted": 4000,
+    "val_fraction": 0,
+    "source_global_step": 12,
+    "require_trajectory_cache": true,
+    "train_proposer": true
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-5.4.143.bsk.7-amd64-x86_64-with-glibc2.39",
+    "bubblewrap_available": false
+  },
+  "stages": {
+    "generate": {
+      "requested": 4000,
+      "records": 4000,
+      "valid_code": 3778
+    },
+    "verify": {
+      "eligible_raw": 3778,
+      "verified_total": 1611,
+      "accepted_new": 1611,
+      "rejected_new": 2167
+    },
+    "score": {
+      "verified": 1611,
+      "scored": 1586,
+      "errors": 25
+    },
+    "proposer": {
+      "proposer_sha256": "a8029f7cbb521d33aa38ce6d30dde10f3c44308ea394fd3f3428c4b930f1b778",
+      "proposer_groups": {
+        "planner": 119,
+        "coder": 762
+      }
+    },
+    "export": {
+      "accepted": 638,
+      "train": 638,
+      "val": 0,
+      "train_val_family_overlap": false,
+      "split_fallback": false,
+      "frontier_before_cap": 638,
+      "accepted_families": 462,
+      "hard": 431,
+      "easy": 517,
+      "score_errors": 25,
+      "quality_rejected": 0,
+      "min_accepted_target": 1000,
+      "max_accepted": 4000,
+      "warning": "only 638 tasks met the strict 1..6/8 frontier; inspect rejections or generate more candidates",
+      "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer/runs/self_evolve_barc_v3_sequential_3_round/round_002/accepted_train.parquet",
+      "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer/runs/self_evolve_barc_v3_sequential_3_round/round_002/accepted_val.parquet"
+    }
+  }
+}

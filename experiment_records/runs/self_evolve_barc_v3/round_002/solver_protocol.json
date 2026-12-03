@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "model": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B@step_12",
+  "model_path": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B@step_12",
+  "source_global_step": 12,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_tokens": 49152,
+  "samples": 8,
+  "enable_thinking": true,
+  "seed": 120260917,
+  "input": "arc_agi_multimodal",
+  "parser": "arc_symbol_reward",
+  "image_patch_size": 16,
+  "mm_min_pixels": 50176,
+  "mm_max_pixels": 180000,
+  "input_code_sha256": "01f2efbac9cca6361bc5dcb1d246586a27602b6057a03f7986c65f18ed019fad"
+}

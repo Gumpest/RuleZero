@@ -1,0 +1,13 @@
+{
+  "seed": 120260917,
+  "common_path": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/datazoo/BARC/seeds/common.py",
+  "sandbox": "subprocess",
+  "train_pairs": 3,
+  "hidden_pairs": 4,
+  "max_grid_dim": 30,
+  "min_changed_pairs": 6,
+  "min_unique_inputs": 6,
+  "min_unique_outputs": 2,
+  "min_color_equivariance": 0.0,
+  "validator_sha256": "de2060bd8a0b30d342fdbc208a2a2a6c4641430be6eeb0278879cf393e186432"
+}

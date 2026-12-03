@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "recorded_at": "2026-10-16T21:14:39+08:00",
+  "reason": "Allow the existing run to resume after changing only the operational api_concurrency setting.",
+  "setting": "settings.arc.pipeline.api_concurrency",
+  "previous_value": 64,
+  "resumed_value": 192,
+  "main_ppo_sha256_before": "3e76fbd523b3e6d0201324cc04cecacb48dfdfe89b5353f28892d962a5b72e2e",
+  "main_ppo_sha256_after": "b580c8e54a19a96e5c6e48fdc3f51cd33f96cf09689ff438565df3943f96bca8"
+}

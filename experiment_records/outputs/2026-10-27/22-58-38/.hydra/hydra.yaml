@@ -1,0 +1,262 @@
+hydra:
+  run:
+    dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  sweep:
+    dir: multirun/${now:%Y-%m-%d}/${now:%H-%M-%S}
+    subdir: ${hydra.job.num}
+  launcher:
+    _target_: hydra._internal.core_plugins.basic_launcher.BasicLauncher
+  sweeper:
+    _target_: hydra._internal.core_plugins.basic_sweeper.BasicSweeper
+    max_batch_size: null
+    params: null
+  help:
+    app_name: ${hydra.job.name}
+    header: '${hydra.help.app_name} is powered by Hydra.
+
+      '
+    footer: 'Powered by Hydra (https://hydra.cc)
+
+      Use --hydra-help to view Hydra specific help
+
+      '
+    template: '${hydra.help.header}
+
+      == Configuration groups ==
+
+      Compose your configuration from those groups (group=option)
+
+
+      $APP_CONFIG_GROUPS
+
+
+      == Config ==
+
+      Override anything in the config (foo.bar=value)
+
+
+      $CONFIG
+
+
+      ${hydra.help.footer}
+
+      '
+  hydra_help:
+    template: 'Hydra (${hydra.runtime.version})
+
+      See https://hydra.cc for more info.
+
+
+      == Flags ==
+
+      $FLAGS_HELP
+
+
+      == Configuration groups ==
+
+      Compose your configuration from those groups (For example, append hydra/job_logging=disabled
+      to command line)
+
+
+      $HYDRA_CONFIG_GROUPS
+
+
+      Use ''--cfg hydra'' to Show the Hydra config.
+
+      '
+    hydra_help: ???
+  hydra_logging:
+    version: 1
+    formatters:
+      simple:
+        format: '[%(asctime)s][HYDRA] %(message)s'
+    handlers:
+      console:
+        class: logging.StreamHandler
+        formatter: simple
+        stream: ext://sys.stdout
+    root:
+      level: INFO
+      handlers:
+      - console
+    loggers:
+      logging_example:
+        level: DEBUG
+    disable_existing_loggers: false
+  job_logging:
+    version: 1
+    formatters:
+      simple:
+        format: '[%(asctime)s][%(name)s][%(levelname)s] - %(message)s'
+    handlers:
+      console:
+        class: logging.StreamHandler
+        formatter: simple
+        stream: ext://sys.stdout
+      file:
+        class: logging.FileHandler
+        formatter: simple
+        filename: ${hydra.runtime.output_dir}/${hydra.job.name}.log
+    root:
+      level: INFO
+      handlers:
+      - console
+      - file
+    disable_existing_loggers: false
+  env: {}
+  mode: RUN
+  searchpath: []
+  callbacks: {}
+  output_subdir: .hydra
+  overrides:
+    hydra:
+    - hydra.mode=RUN
+    task:
+    - data.train_files=[]
+    - data.val_files=[]
+    - data.train_batch_size=64
+    - data.max_prompt_length=16384
+    - data.max_response_length=49152
+    - data.truncation=error
+    - data.filter_overlong_prompts=True
+    - data.filter_overlong_prompts_workers=null
+    - data.image_key=images
+    - +data.mm_processor_kwargs.min_pixels=50176
+    - +data.mm_processor_kwargs.max_pixels=180000
+    - +data.apply_chat_template_kwargs.enable_thinking=True
+    - algorithm.adv_estimator=grpo
+    - algorithm.use_kl_in_reward=False
+    - actor_rollout_ref.model.path=/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B
+    - actor_rollout_ref.model.trust_remote_code=True
+    - actor_rollout_ref.model.use_remove_padding=False
+    - actor_rollout_ref.rollout.name=vllm
+    - actor_rollout_ref.rollout.tensor_model_parallel_size=1
+    - actor_rollout_ref.rollout.gpu_memory_utilization=0.6
+    - actor_rollout_ref.rollout.n=8
+    - actor_rollout_ref.rollout.temperature=1.0
+    - actor_rollout_ref.rollout.top_p=1.0
+    - actor_rollout_ref.rollout.top_k=-1
+    - actor_rollout_ref.rollout.mode=async
+    - actor_rollout_ref.rollout.enforce_eager=False
+    - actor_rollout_ref.rollout.dtype=bfloat16
+    - actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1
+    - actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=False
+    - actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=65536
+    - actor_rollout_ref.rollout.max_num_seqs=256
+    - actor_rollout_ref.rollout.max_model_len=65536
+    - actor_rollout_ref.rollout.max_num_batched_tokens=98304
+    - actor_rollout_ref.rollout.enable_chunked_prefill=True
+    - actor_rollout_ref.rollout.enable_prefix_caching=False
+    - actor_rollout_ref.rollout.free_cache_engine=True
+    - actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=6144
+    - +actor_rollout_ref.rollout.engine_kwargs.vllm.decode_context_parallel_size=1
+    - +actor_rollout_ref.rollout.engine_kwargs.vllm.mm_processor_kwargs.min_pixels=50176
+    - +actor_rollout_ref.rollout.engine_kwargs.vllm.mm_processor_kwargs.max_pixels=180000
+    - actor_rollout_ref.actor.megatron.use_mbridge=True
+    - actor_rollout_ref.actor.megatron.vanilla_mbridge=True
+    - actor_rollout_ref.actor.megatron.use_remove_padding=False
+    - actor_rollout_ref.actor.megatron.tensor_model_parallel_size=4
+    - actor_rollout_ref.actor.megatron.pipeline_model_parallel_size=2
+    - actor_rollout_ref.actor.megatron.context_parallel_size=1
+    - actor_rollout_ref.actor.megatron.param_offload=True
+    - actor_rollout_ref.actor.megatron.optimizer_offload=True
+    - actor_rollout_ref.actor.megatron.grad_offload=True
+    - actor_rollout_ref.actor.megatron.dtype=bfloat16
+    - actor_rollout_ref.actor.megatron.override_transformer_config.attention_backend=flash
+    - +actor_rollout_ref.actor.megatron.override_transformer_config.recompute_method=uniform
+    - +actor_rollout_ref.actor.megatron.override_transformer_config.recompute_granularity=full
+    - +actor_rollout_ref.actor.megatron.override_transformer_config.recompute_num_layers=1
+    - +actor_rollout_ref.actor.optim.override_optimizer_config.optimizer_offload_fraction=1
+    - +actor_rollout_ref.actor.optim.override_optimizer_config.overlap_cpu_optimizer_d2h_h2d=True
+    - +actor_rollout_ref.actor.optim.override_optimizer_config.use_precision_aware_optimizer=True
+    - +actor_rollout_ref.actor.optim.override_optimizer_config.optimizer_cpu_offload=True
+    - actor_rollout_ref.actor.optim.lr=1e-6
+    - actor_rollout_ref.actor.ppo_mini_batch_size=32
+    - actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1
+    - actor_rollout_ref.actor.ppo_max_token_len_per_gpu=65536
+    - actor_rollout_ref.actor.use_dynamic_bsz=False
+    - actor_rollout_ref.actor.use_kl_loss=True
+    - actor_rollout_ref.actor.kl_loss_coef=0.01
+    - actor_rollout_ref.actor.kl_loss_type=low_var_kl
+    - actor_rollout_ref.actor.entropy_coeff=0
+    - actor_rollout_ref.ref.megatron.tensor_model_parallel_size=4
+    - actor_rollout_ref.ref.megatron.pipeline_model_parallel_size=2
+    - actor_rollout_ref.ref.megatron.context_parallel_size=1
+    - actor_rollout_ref.ref.megatron.param_offload=True
+    - actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1
+    - actor_rollout_ref.ref.log_prob_use_dynamic_bsz=False
+    - actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=65536
+    - reward.custom_reward_function.path=/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer_arc_raven_math/reward.py
+    - reward.custom_reward_function.name=compute_score
+    - trainer.critic_warmup=0
+    - trainer.logger=["console","wandb"]
+    - trainer.project_name=GRPO_Qwen3.5_9B_ARC
+    - trainer.experiment_name=rsi_vlm_arc_raven_mathvista_megatron_tp4pp2cp1ep8etp1_vllm_tp1_bs64_48K
+    - trainer.n_gpus_per_node=8
+    - trainer.nnodes=4
+    - trainer.save_freq=20
+    - trainer.val_before_train=True
+    - trainer.test_freq=20
+    - trainer.total_epochs=10
+    - trainer.default_local_dir=/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer_arc_raven_math/checkpoints/rsi_vlm_arc_raven_mathvista
+    - ++actor_rollout_ref.rollout.engine_kwargs.vllm.limit_mm_per_prompt.image=15
+    - ++ray_kwargs.ray_init.runtime_env.env_vars.NCCL_PXN_DISABLE="1"
+    - ++ray_kwargs.ray_init.runtime_env.env_vars.CUDA_DEVICE_MAX_CONNECTIONS="1"
+    - ++ray_kwargs.ray_init.runtime_env.env_vars.TORCH_NCCL_AVOID_RECORD_STREAMS="1"
+    - ++ray_kwargs.ray_init.runtime_env.env_vars.NCCL_DEBUG=INFO
+  job:
+    name: main_ppo
+    chdir: null
+    override_dirname: ++actor_rollout_ref.rollout.engine_kwargs.vllm.limit_mm_per_prompt.image=15,++ray_kwargs.ray_init.runtime_env.env_vars.CUDA_DEVICE_MAX_CONNECTIONS="1",++ray_kwargs.ray_init.runtime_env.env_vars.NCCL_DEBUG=INFO,++ray_kwargs.ray_init.runtime_env.env_vars.NCCL_PXN_DISABLE="1",++ray_kwargs.ray_init.runtime_env.env_vars.TORCH_NCCL_AVOID_RECORD_STREAMS="1",+actor_rollout_ref.actor.megatron.override_transformer_config.recompute_granularity=full,+actor_rollout_ref.actor.megatron.override_transformer_config.recompute_method=uniform,+actor_rollout_ref.actor.megatron.override_transformer_config.recompute_num_layers=1,+actor_rollout_ref.actor.optim.override_optimizer_config.optimizer_cpu_offload=True,+actor_rollout_ref.actor.optim.override_optimizer_config.optimizer_offload_fraction=1,+actor_rollout_ref.actor.optim.override_optimizer_config.overlap_cpu_optimizer_d2h_h2d=True,+actor_rollout_ref.actor.optim.override_optimizer_config.use_precision_aware_optimizer=True,+actor_rollout_ref.rollout.engine_kwargs.vllm.decode_context_parallel_size=1,+actor_rollout_ref.rollout.engine_kwargs.vllm.mm_processor_kwargs.max_pixels=180000,+actor_rollout_ref.rollout.engine_kwargs.vllm.mm_processor_kwargs.min_pixels=50176,+data.apply_chat_template_kwargs.enable_thinking=True,+data.mm_processor_kwargs.max_pixels=180000,+data.mm_processor_kwargs.min_pixels=50176,actor_rollout_ref.actor.entropy_coeff=0,actor_rollout_ref.actor.kl_loss_coef=0.01,actor_rollout_ref.actor.kl_loss_type=low_var_kl,actor_rollout_ref.actor.megatron.context_parallel_size=1,actor_rollout_ref.actor.megatron.dtype=bfloat16,actor_rollout_ref.actor.megatron.grad_offload=True,actor_rollout_ref.actor.megatron.optimizer_offload=True,actor_rollout_ref.actor.megatron.override_transformer_config.attention_backend=flash,actor_rollout_ref.actor.megatron.param_offload=True,actor_rollout_ref.actor.megatron.pipeline_model_parallel_size=2,actor_rollout_ref.actor.megatron.tensor_model_parallel_size=4,actor_rollout_ref.actor.megatron.use_mbridge=True,actor_rollout_ref.actor.megatron.use_remove_padding=False,actor_rollout_ref.actor.megatron.vanilla_mbridge=True,actor_rollout_ref.actor.optim.lr=1e-6,actor_rollout_ref.actor.ppo_max_token_len_per_gpu=65536,actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1,actor_rollout_ref.actor.ppo_mini_batch_size=32,actor_rollout_ref.actor.use_dynamic_bsz=False,actor_rollout_ref.actor.use_kl_loss=True,actor_rollout_ref.model.path=/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B,actor_rollout_ref.model.trust_remote_code=True,actor_rollout_ref.model.use_remove_padding=False,actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=65536,actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1,actor_rollout_ref.ref.log_prob_use_dynamic_bsz=False,actor_rollout_ref.ref.megatron.context_parallel_size=1,actor_rollout_ref.ref.megatron.param_offload=True,actor_rollout_ref.ref.megatron.pipeline_model_parallel_size=2,actor_rollout_ref.ref.megatron.tensor_model_parallel_size=4,actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=6144,actor_rollout_ref.rollout.dtype=bfloat16,actor_rollout_ref.rollout.enable_chunked_prefill=True,actor_rollout_ref.rollout.enable_prefix_caching=False,actor_rollout_ref.rollout.enforce_eager=False,actor_rollout_ref.rollout.free_cache_engine=True,actor_rollout_ref.rollout.gpu_memory_utilization=0.6,actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=65536,actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1,actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=False,actor_rollout_ref.rollout.max_model_len=65536,actor_rollout_ref.rollout.max_num_batched_tokens=98304,actor_rollout_ref.rollout.max_num_seqs=256,actor_rollout_ref.rollout.mode=async,actor_rollout_ref.rollout.n=8,actor_rollout_ref.rollout.name=vllm,actor_rollout_ref.rollout.temperature=1.0,actor_rollout_ref.rollout.tensor_model_parallel_size=1,actor_rollout_ref.rollout.top_k=-1,actor_rollout_ref.rollout.top_p=1.0,algorithm.adv_estimator=grpo,algorithm.use_kl_in_reward=False,data.filter_overlong_prompts=True,data.filter_overlong_prompts_workers=null,data.image_key=images,data.max_prompt_length=16384,data.max_response_length=49152,data.train_batch_size=64,data.train_files=[],data.truncation=error,data.val_files=[],reward.custom_reward_function.name=compute_score,reward.custom_reward_function.path=/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer_arc_raven_math/reward.py,trainer.critic_warmup=0,trainer.default_local_dir=/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer_arc_raven_math/checkpoints/rsi_vlm_arc_raven_mathvista,trainer.experiment_name=rsi_vlm_arc_raven_mathvista_megatron_tp4pp2cp1ep8etp1_vllm_tp1_bs64_48K,trainer.logger=["console","wandb"],trainer.n_gpus_per_node=8,trainer.nnodes=4,trainer.project_name=GRPO_Qwen3.5_9B_ARC,trainer.save_freq=20,trainer.test_freq=20,trainer.total_epochs=10,trainer.val_before_train=True
+    id: ???
+    num: ???
+    config_name: ppo_megatron_trainer.yaml
+    env_set: {}
+    env_copy: []
+    config:
+      override_dirname:
+        kv_sep: '='
+        item_sep: ','
+        exclude_keys: []
+  runtime:
+    version: 1.3.2
+    version_base: '1.3'
+    cwd: /mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu
+    config_sources:
+    - path: hydra.conf
+      schema: pkg
+      provider: hydra
+    - path: /mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/verl/trainer/config
+      schema: file
+      provider: main
+    - path: ''
+      schema: structured
+      provider: schema
+    output_dir: /mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/outputs/2026-10-27/22-58-38
+    choices:
+      distillation: distillation
+      algorithm@algorithm.rollout_correction: rollout_correction
+      reward: reward
+      model@critic.model: hf_model
+      model@actor_rollout_ref.model: hf_model
+      rollout@actor_rollout_ref.rollout: rollout
+      data: legacy_data
+      model_engine: megatron
+      critic: megatron_critic
+      critic/../engine@critic.megatron: megatron
+      critic/../optim@critic.optim: megatron
+      ref@actor_rollout_ref.ref: megatron_ref
+      ref/../engine@actor_rollout_ref.ref.megatron: megatron
+      actor@actor_rollout_ref.actor: megatron_actor
+      actor/../engine@actor_rollout_ref.actor.megatron: megatron
+      actor/../optim@actor_rollout_ref.actor.optim: megatron
+      hydra/env: default
+      hydra/callbacks: null
+      hydra/job_logging: default
+      hydra/hydra_logging: default
+      hydra/hydra_help: default
+      hydra/help: default
+      hydra/sweeper: basic
+      hydra/launcher: basic
+      hydra/output: default
+  verbose: false

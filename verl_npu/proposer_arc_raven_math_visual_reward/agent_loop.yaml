@@ -1,0 +1,4 @@
+- name: arc_cached_proposer
+  _target_: proposer_arc_raven_math_visual_reward.cached_agent_loop.ArcCachedProposerAgentLoop
+- name: arc_cached_solver
+  _target_: proposer_arc_raven_math_visual_reward.cached_agent_loop.ArcCachedSolverAgentLoop

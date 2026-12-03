@@ -1,0 +1,18 @@
+{
+  "0": {
+    "tasks": 1000,
+    "exact_accuracy": 0.627
+  },
+  "12": {
+    "tasks": 1000,
+    "exact_accuracy": 0.622
+  },
+  "24": {
+    "tasks": 1000,
+    "exact_accuracy": 0.617
+  },
+  "36": {
+    "tasks": 1000,
+    "exact_accuracy": 0.628
+  }
+}

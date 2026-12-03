@@ -1,0 +1,19 @@
+{
+  "accepted": 590,
+  "train": 590,
+  "val": 0,
+  "train_val_family_overlap": false,
+  "split_fallback": false,
+  "frontier_before_cap": 597,
+  "accepted_families": 298,
+  "hard": 130,
+  "easy": 3,
+  "score_errors": 0,
+  "quality_rejected": 0,
+  "min_accepted_target": 286,
+  "max_accepted": 1143,
+  "export_capacity": null,
+  "warning": null,
+  "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced_4b/round_001/iraven_mesh/accepted_train.parquet",
+  "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced_4b/round_001/iraven_mesh/accepted_val.parquet"
+}

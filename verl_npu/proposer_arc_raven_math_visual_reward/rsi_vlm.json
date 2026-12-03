@@ -1,0 +1,68 @@
+{
+  "initial_model": "utils/modelzoo/Qwen3.5-9B",
+  "output_dir": "verl_npu/proposer_arc_raven_math_visual_reward/runs/rsi_vlm_all_balanced_visual_reward",
+  "val_file": "utils/ood_eval/MathVista/data/testmini-00000-of-00001-725687bf7a18d64b.parquet",
+  "rounds": 3,
+  "tasks": {
+    "arc": {
+      "candidates": 4000
+    },
+    "iraven_mesh": {
+      "candidates": 4000,
+      "raven_generator_root": "utils/I-RAVEN-Mesh",
+      "raven_generator_commit": "2c2630f8ed1c5427c1bda2e196db61b7756be0ec",
+      "raven_validation_seeds": 4
+    },
+    "dynamath": {
+      "candidates": 4000,
+      "dynamath_demo_count": 3,
+      "dynamath_validation_seeds": 4,
+      "planner_temperature": 0.4,
+      "coder_temperature": 1.0,
+      "feedback_repair": false
+    }
+  },
+  "train_mix_ratio": {
+    "arc": 1,
+    "iraven_mesh": 1,
+    "dynamath": 1
+  },
+  "min_accepted": 1000,
+  "max_accepted": 4000,
+  "train_steps": 12,
+  "expected_val_rows": 1000,
+  "validation": {
+    "benchmark": "mathvista_testmini_local",
+    "split": "testmini",
+    "data_revision": "2b6ad69445fbb5695c9b165475e8decdbeb97747",
+    "evaluator_revision": "c5acd37d75a8c8f9756cb66c78fe2e54fa2c31fb",
+    "scoring_protocol": "mathvista_local_deterministic_v1"
+  },
+  "pipeline": {
+    "programs_per_plan": 4,
+    "planner_temperature": 0.7,
+    "planner_max_tokens": 4096,
+    "coder_temperature": 0.7,
+    "coder_max_tokens": 8192,
+    "feedback_repair": true,
+    "repair_temperature": 0.3,
+    "repair_top_p": 1.0,
+    "repair_max_tokens": 8192,
+    "solver_samples": 8,
+    "solver_timeout": 1800,
+    "frontier_min": 1,
+    "frontier_max": 6,
+    "max_per_family": 8,
+    "verify_workers": 8,
+    "api_concurrency": 192,
+    "sandbox": "subprocess",
+    "sandbox_timeout": 30,
+    "sandbox_cpu_seconds": 20,
+    "sandbox_memory_mb": 2048,
+    "plans_per_group": 2,
+    "top_p": 1.0
+  },
+  "proposer_batch_size": 512,
+  "planner_weight": 1.0,
+  "coder_weight": 2.0
+}

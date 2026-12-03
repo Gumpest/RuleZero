@@ -1,0 +1,266 @@
+diff --git a/.gitignore b/.gitignore
+index b4d8d2f..dae908d 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -35,6 +35,7 @@ parts/
+ sdist/
+ var/
+ tmp/
++data/
+ *.egg-info/
+ .installed.cfg
+ *.egg
+diff --git a/tests/utils/dataset/test_rl_dataset_on_cpu.py b/tests/utils/dataset/test_rl_dataset_on_cpu.py
+index d6f9168..e2daa39 100644
+--- a/tests/utils/dataset/test_rl_dataset_on_cpu.py
++++ b/tests/utils/dataset/test_rl_dataset_on_cpu.py
+@@ -187,6 +187,57 @@ def test_maybe_filter_out_long_prompts_accepts_image_path(monkeypatch):
+     ]
+ 
+ 
++def test_maybe_filter_out_long_qwen_prompt_before_processing_images(monkeypatch):
++    class FakeDataFrame(list):
++        def filter(self, fn, num_proc=None, desc=None):
++            return FakeDataFrame([doc for doc in self if fn(doc)])
++
++    class FakeTokenizer:
++        def __call__(self, **kwargs):
++            return {"input_ids": list(range(11))}
++
++    class Qwen3VLProcessor:
++        def __init__(self):
++            self.tokenizer = FakeTokenizer()
++
++        def apply_chat_template(self, messages, add_generation_prompt=True, tokenize=False, **kwargs):
++            return "formatted prompt"
++
++    def fail_process_multi_modal_info(cls, messages, image_patch_size, config):
++        raise AssertionError("overlong text should be rejected before processing images")
++
++    monkeypatch.setattr(
++        RLHFDataset,
++        "_process_multi_modal_info",
++        classmethod(fail_process_multi_modal_info),
++    )
++
++    dataset = _mock_rlhf_dataset()
++    dataset.processor = Qwen3VLProcessor()
++    dataset.tokenizer = None
++    dataset.filter_overlong_prompts = True
++    dataset.apply_chat_template_kwargs = {}
++    dataset.tool_schemas = None
++    dataset.image_patch_size = 14
++    dataset.config = OmegaConf.create({})
++    dataset.max_prompt_length = 10
++    dataset.mm_processor_kwargs = {}
++    dataset.num_workers = None
++
++    dataframe = FakeDataFrame(
++        [
++            {
++                "prompt": [{"role": "user", "content": "Describe <image>"}],
++                "images": ["file:///tmp/image.jpg"],
++            }
++        ]
++    )
++
++    filtered = dataset.maybe_filter_out_long_prompts(dataframe)
++
++    assert len(filtered) == 0
++
++
+ def test_image_rl_data():
+     tokenizer = hf_tokenizer(os.path.expanduser("~/models/Qwen/Qwen2-VL-2B-Instruct"))
+     processor = hf_processor(os.path.expanduser("~/models/Qwen/Qwen2-VL-2B-Instruct"))
+diff --git a/tests/workers/rollout/rollout_vllm/test_vllm_abort.py b/tests/workers/rollout/rollout_vllm/test_vllm_abort.py
+index cad7cbb..13bcb28 100644
+--- a/tests/workers/rollout/rollout_vllm/test_vllm_abort.py
++++ b/tests/workers/rollout/rollout_vllm/test_vllm_abort.py
+@@ -23,9 +23,41 @@ Usage:
+ import asyncio
+ import os
+ import time
++from types import SimpleNamespace
++from unittest.mock import AsyncMock
+ from uuid import uuid4
+ 
+ 
++def test_abort_resets_both_sides_of_multimodal_cache():
++    from verl.workers.rollout.vllm_rollout.vllm_async_server import vLLMHttpServer
++
++    server = object.__new__(vLLMHttpServer)
++    server.node_rank = 0
++    server.engine = SimpleNamespace(
++        output_processor=SimpleNamespace(request_states={}),
++        pause_generation=AsyncMock(),
++        reset_mm_cache=AsyncMock(),
++    )
++
++    result = asyncio.run(server.abort_all_requests())
++
++    server.engine.pause_generation.assert_awaited_once_with(
++        wait_for_inflight_requests=False, clear_cache=True
++    )
++    server.engine.reset_mm_cache.assert_awaited_once_with()
++    assert result == {"aborted_count": 0, "request_ids": []}
++
++    server.engine.pause_generation.reset_mock()
++    server.engine.reset_mm_cache.reset_mock()
++    result = asyncio.run(server.abort_all_requests(reset_prefix_cache=False))
++
++    server.engine.pause_generation.assert_awaited_once_with(
++        wait_for_inflight_requests=False, clear_cache=False
++    )
++    server.engine.reset_mm_cache.assert_not_awaited()
++    assert result == {"aborted_count": 0, "request_ids": []}
++
++
+ def test_vllm_abort():
+     # ==================== Configuration ====================
+     MODEL_PATH = os.path.expanduser("~/models/Qwen/Qwen2.5-1.5B-Instruct")  # /root/models/Qwen/Qwen2.5-1.5B-Instruct
+diff --git a/verl/trainer/ppo/ray_trainer.py b/verl/trainer/ppo/ray_trainer.py
+index 986a937..087452f 100644
+--- a/verl/trainer/ppo/ray_trainer.py
++++ b/verl/trainer/ppo/ray_trainer.py
+@@ -1287,11 +1287,20 @@ class RayPPOTrainer:
+         old_log_prob = DataProto.from_tensordict(old_log_prob)
+         return old_log_prob, old_log_prob_mfu
+ 
++    def _prepare_training_batch(self, batch: DataProto, metrics: dict, timing_raw: dict) -> DataProto:
++        """Recipe extension point after rollout, before balancing and PPO statistics."""
++        return batch
++
++    def _repeat_gen_batch(self, batch: DataProto, repeat_times: int) -> DataProto:
++        """Recipe extension point for assigning repeated rollout samples."""
++        return batch.repeat(repeat_times=repeat_times, interleave=True)
++
+     def _update_actor(self, batch: DataProto) -> DataProto:
+         rollout_config = self.config.actor_rollout_ref.rollout
+         batch.meta_info["multi_turn"] = rollout_config.multi_turn.enable
+         # TODO: Make "temperature" single source of truth from generation.
+-        batch.meta_info["temperature"] = rollout_config.temperature
++        if "temperature" not in batch.batch:
++            batch.meta_info["temperature"] = rollout_config.temperature
+         # update actor
+         batch_td = batch.to_tensordict()
+         # step 2: convert from padding to no-padding
+@@ -1451,7 +1460,7 @@ class RayPPOTrainer:
+                 # pass global_steps to trace
+                 gen_batch.meta_info["global_steps"] = self.global_steps
+                 rollout_n = self.config.actor_rollout_ref.rollout.n
+-                gen_batch_output = gen_batch.repeat(repeat_times=rollout_n, interleave=True)
++                gen_batch_output = self._repeat_gen_batch(gen_batch, rollout_n)
+ 
+                 if self.config.algorithm.adv_estimator == AdvantageEstimator.REMAX:
+                     # NOTE: REMAX needs one sampled rollout plus one greedy baseline per prompt.
+@@ -1502,6 +1511,7 @@ class RayPPOTrainer:
+                     # repeat to align with repeated responses in rollout
+                     batch = batch.repeat(repeat_times=self.config.actor_rollout_ref.rollout.n, interleave=True)
+                     batch = batch.union(gen_batch_output)
++                    batch = self._prepare_training_batch(batch, metrics, timing_raw)
+ 
+                     if "response_mask" not in batch.batch.keys():
+                         batch.batch["response_mask"] = compute_response_mask(batch)
+diff --git a/verl/trainer/runtime_env.yaml b/verl/trainer/runtime_env.yaml
+index 7d38fdd..c9bfc6b 100644
+--- a/verl/trainer/runtime_env.yaml
++++ b/verl/trainer/runtime_env.yaml
+@@ -1,7 +1,8 @@
+ working_dir: ./
+-excludes: ["/.git/"]
++excludes: ["/.git/", "/data/", "/ckpts/"]
+ env_vars:
++  NCCL_PXN_DISABLE: "1"
+   TORCH_NCCL_AVOID_RECORD_STREAMS: "1"
+   CUDA_DEVICE_MAX_CONNECTIONS: "1"
+   HCCL_HOST_SOCKET_PORT_RANGE: "auto"
+-  HCCL_NPU_SOCKET_PORT_RANGE: "auto"
+\ No newline at end of file
++  HCCL_NPU_SOCKET_PORT_RANGE: "auto"
+diff --git a/verl/utils/dataset/rl_dataset.py b/verl/utils/dataset/rl_dataset.py
+index 5f47353..aa2e9b2 100644
+--- a/verl/utils/dataset/rl_dataset.py
++++ b/verl/utils/dataset/rl_dataset.py
+@@ -214,6 +214,29 @@ class RLHFDataset(Dataset):
+                         raw_prompt = self.processor.apply_chat_template(
+                             messages, add_generation_prompt=True, tokenize=False, **apply_kwargs
+                         )
++                        has_visual = any(
++                            isinstance(message.get("content"), list)
++                            and any(
++                                isinstance(item, dict) and item.get("type") in {"image", "video"}
++                                for item in message["content"]
++                            )
++                            for message in messages
++                        )
++                        if has_visual and processor.__class__.__name__ in {
++                            "Qwen2VLProcessor",
++                            "Qwen2_5_VLProcessor",
++                            "Qwen3VLProcessor",
++                        }:
++                            text_only_prompt_length = len(
++                                processor.tokenizer(
++                                    text=raw_prompt,
++                                    add_special_tokens=False,
++                                    return_attention_mask=False,
++                                )["input_ids"]
++                            )
++                            if text_only_prompt_length > self.max_prompt_length:
++                                return text_only_prompt_length
++
+                         images, videos, audios = self._process_multi_modal_info(
+                             messages, self.image_patch_size, self.config
+                         )
+diff --git a/verl/workers/rollout/llm_server.py b/verl/workers/rollout/llm_server.py
+index d491403..26116a3 100644
+--- a/verl/workers/rollout/llm_server.py
++++ b/verl/workers/rollout/llm_server.py
+@@ -220,6 +220,7 @@ class LLMServerClient:
+             TokenOutput | DiffusionOutput: token or diffusion output
+         """
+         server_id, server = await self._acquire_server(request_id)
++        generation_request_id = uuid4().hex
+         try:
+             multimodal_kwargs = {}
+             if audio_data is not None:
+@@ -232,7 +233,7 @@ class LLMServerClient:
+                 {"priority": priority} if priority != 0 and self.config.actor_rollout_ref.rollout.name == "vllm" else {}
+             )
+             output: TokenOutput = await server.generate.remote(
+-                request_id=uuid4().hex,  # use new request_id for each turn
++                request_id=generation_request_id,  # use new request_id for each turn
+                 prompt_ids=prompt_ids,
+                 sampling_params=sampling_params,
+                 image_data=image_data,
+@@ -245,6 +246,12 @@ class LLMServerClient:
+             output.extra_fields.setdefault("min_global_steps", global_steps)
+             output.extra_fields.setdefault("max_global_steps", global_steps)
+             return output
++        except asyncio.CancelledError:
++            # A caller timeout must release the engine request too, before the
++            # shared replicas are reused for training or put to sleep.
++            if self.config.actor_rollout_ref.rollout.name == "vllm":
++                await server.abort_request.remote(request_id=generation_request_id, reset_prefix_cache=False)
++            raise
+         finally:
+             self._release_server(server_id)
+ 
+diff --git a/verl/workers/rollout/vllm_rollout/vllm_async_server.py b/verl/workers/rollout/vllm_rollout/vllm_async_server.py
+index 8b33a6f..7b40c0f 100644
+--- a/verl/workers/rollout/vllm_rollout/vllm_async_server.py
++++ b/verl/workers/rollout/vllm_rollout/vllm_async_server.py
+@@ -744,6 +744,14 @@ class vLLMHttpServer:
+                     wait_for_inflight_requests=False,
+                     clear_cache=reset_prefix_cache,
+                 )
++                if reset_prefix_cache:
++                    # pause_generation clears EngineCore's multimodal receiver
++                    # cache, but not AsyncLLM's renderer-side sender cache. The
++                    # next request may then send only an mm_hash for an item the
++                    # receiver no longer has. Reset through the
++                    # public AsyncLLM API after requests have drained so both
++                    # sides start from the same empty cache.
++                    await self.engine.reset_mm_cache()
+             else:
+                 # Take an atomic snapshot to avoid race conditions with the vLLM engine thread
+                 request_states_snapshot = list(self.engine.output_processor.request_states.items())

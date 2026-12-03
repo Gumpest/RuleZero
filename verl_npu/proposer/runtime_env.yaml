@@ -1,0 +1,8 @@
+working_dir: ./
+excludes: ["/.git/", "/data/", "/ckpts/", "/proposer/runs/"]
+env_vars:
+  NCCL_PXN_DISABLE: "1"
+  TORCH_NCCL_AVOID_RECORD_STREAMS: "1"
+  CUDA_DEVICE_MAX_CONNECTIONS: "1"
+  HCCL_HOST_SOCKET_PORT_RANGE: "auto"
+  HCCL_NPU_SOCKET_PORT_RANGE: "auto"

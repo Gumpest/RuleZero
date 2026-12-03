@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-13T20:54:08.097374+00:00",
+  "command": "all",
+  "configuration": {
+    "command": "all",
+    "output_dir": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_arc_iraven27b/round_002/iraven_mesh",
+    "seed": 120260917,
+    "memory_file": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_arc_iraven27b/task_memory/iraven_mesh.json",
+    "run_id": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_arc_iraven27b/round_002/iraven_mesh:iraven_mesh",
+    "model_path": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-27B@step_12",
+    "task_type": "iraven_mesh",
+    "raven_generator_root": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/I-RAVEN-Mesh",
+    "raven_generator_commit": "2c2630f8ed1c5427c1bda2e196db61b7756be0ec",
+    "raven_validation_seeds": 4,
+    "mm_min_pixels": 50176,
+    "mm_max_pixels": 180000,
+    "model": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-27B@step_12",
+    "api_concurrency": 192,
+    "top_p": 1.0,
+    "enable_thinking": true,
+    "num_candidates": 4000,
+    "programs_per_plan": 4,
+    "plans_per_group": 4,
+    "proposal_mode": "native",
+    "barc_root": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/datazoo/BARC",
+    "barc_seed_sha256": null,
+    "abstract_examples": 3,
+    "code_examples": 2,
+    "max_exemplar_chars": 6500,
+    "planner_temperature": 0.7,
+    "planner_max_tokens": 4096,
+    "coder_temperature": 0.7,
+    "coder_max_tokens": 8192,
+    "common_path": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/datazoo/BARC/seeds/common.py",
+    "sandbox": "subprocess",
+    "sandbox_timeout": 30,
+    "sandbox_cpu_seconds": 20,
+    "sandbox_memory_mb": 2048,
+    "verify_workers": 8,
+    "train_pairs": 3,
+    "hidden_pairs": 4,
+    "max_grid_dim": 30,
+    "min_changed_pairs": 6,
+    "min_unique_inputs": 6,
+    "min_unique_outputs": 2,
+    "min_color_equivariance": 0.0,
+    "feedback_repair": true,
+    "repair_temperature": 0.3,
+    "repair_top_p": 1.0,
+    "repair_max_tokens": 8192,
+    "image_patch_size": 16,
+    "solver_samples": 8,
+    "solver_temperature": 1.0,
+    "solver_top_p": 1.0,
+    "solver_max_tokens": 49152,
+    "solver_timeout": 1800,
+    "score_log_every": 10,
+    "max_per_family": 8,
+    "frontier_min": 1,
+    "frontier_max": 6,
+    "min_accepted": 1000,
+    "max_accepted": 4000,
+    "val_fraction": 0,
+    "source_global_step": 12,
+    "require_trajectory_cache": true,
+    "train_proposer": true,
+    "raven_generator_sha256": "f4f6f29ca5eb8442b625f39ac00ed1c8e33c5266af0e7695d512e1cc6929afa1"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-5.4.143.bsk.7-amd64-x86_64-with-glibc2.39",
+    "bubblewrap_available": false
+  },
+  "stages": {
+    "generate": {
+      "requested": 4000,
+      "records": 4000,
+      "valid_code": 4000
+    },
+    "verify": {
+      "eligible_raw": 4000,
+      "verified_total": 578,
+      "accepted_new": 578,
+      "rejected_new": 3422
+    },
+    "repair": {
+      "targeted": 937,
+      "records": 937,
+      "valid_code": 936
+    },
+    "verify_repair": {
+      "eligible_raw": 4936,
+      "verified_total": 828,
+      "accepted_new": 250,
+      "rejected_new": 686
+    },
+    "score": {
+      "verified": 828,
+      "scored": 828,
+      "errors": 0
+    },
+    "proposer": {
+      "proposer_sha256": "79078b85be38791a9bae6774c1be29486ece3181fd41d446f680fad7ef44d92e",
+      "proposer_groups": {
+        "planner": 16,
+        "coder": 208
+      }
+    },
+    "export": {
+      "accepted": 638,
+      "train": 638,
+      "val": 0,
+      "train_val_family_overlap": false,
+      "split_fallback": false,
+      "frontier_before_cap": 640,
+      "accepted_families": 395,
+      "hard": 166,
+      "easy": 22,
+      "score_errors": 0,
+      "quality_rejected": 0,
+      "min_accepted_target": 1000,
+      "max_accepted": 4000,
+      "warning": "only 638 tasks met the strict 1..6/8 frontier; inspect rejections or generate more candidates",
+      "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_arc_iraven27b/round_002/iraven_mesh/accepted_train.parquet",
+      "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_arc_iraven27b/round_002/iraven_mesh/accepted_val.parquet"
+    }
+  }
+}

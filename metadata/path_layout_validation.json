@@ -1,0 +1,14 @@
+{
+  "existing_barc_and_sandbox_tests": {
+    "tests": 40,
+    "result": "passed"
+  },
+  "python_syntax_files": 724,
+  "shell_syntax_files": 58,
+  "json_syntax_files_before_metadata_refresh": 534,
+  "four_configs_resolved_against_repository_root": true,
+  "absolute_config_paths_supported": true,
+  "historical_records_preserved": 620,
+  "iraven_generator_source_hash_unchanged": true,
+  "gpu_training_run": false
+}

@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-CKPT="${CKPT:-$SCRIPT_DIR/../modelzoo/Qwen3.5-9B}"
+CKPT="${CKPT:-$SCRIPT_DIR/../utils/modelzoo/Qwen3.5-9B}"
 DATA_ROOT="${DATA_ROOT:-$SCRIPT_DIR/ERQA}"
 MODE="${MODE:-all}"
 TENSOR_PARALLEL_SIZE="${TENSOR_PARALLEL_SIZE:-1}"

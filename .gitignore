@@ -1,0 +1,24 @@
+# Local runtime and generated training artifacts
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.venv/
+**/venv/
+**/.env
+**/wandb/
+**/checkpoints/
+/verl_npu/data/
+/verl_npu/ckpts/
+/verl_npu/outputs/
+/verl_npu/runs/
+/verl_npu/proposer/runs/
+/verl_npu/proposer_arc_raven/runs/
+/verl_npu/proposer_arc_raven_math/runs/
+/verl_npu/proposer_arc_raven_math_visual_reward/runs/
+*.parquet
+*.safetensors
+*.distcp
+*.pt
+*.pth
+*.ckpt
+*.tar.gz

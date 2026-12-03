@@ -6,7 +6,7 @@ cd "$SCRIPT_DIR"
 
 # Override these from the command line when evaluating another checkpoint:
 #   CKPT=/path/to/checkpoint RUN_NAME=arc_grpo_step12 ./eval.sh
-CKPT="${CKPT:-/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B}"
+CKPT="${CKPT:-$SCRIPT_DIR/../utils/modelzoo/Qwen3.5-9B}"
 if [[ ! -d "$CKPT" ]]; then
     echo "Checkpoint directory does not exist: $CKPT" >&2
     exit 1

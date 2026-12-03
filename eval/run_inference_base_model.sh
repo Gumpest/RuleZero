@@ -3,7 +3,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODEL_PATH="${MODEL_PATH:-${SCRIPT_DIR}/../modelzoo/Qwen3.5-4B}"
+MODEL_PATH="${MODEL_PATH:-${SCRIPT_DIR}/../utils/modelzoo/Qwen3.5-4B}"
 GPU_IDS="${GPU_IDS:-0,1,2,3,4,5,6,7}"
 BENCHMARKS="${BENCHMARKS:-babyvision,hallusionbench,mathverse,mathvista,mmmu,mmstar,perceptionbench,wemath}"
 DRY_RUN="${DRY_RUN:-0}"
@@ -19,7 +19,7 @@ Each benchmark uses one GPU. Tasks are assigned dynamically, so a GPU receives
 another benchmark as soon as its current task finishes.
 
 Environment variables:
-  MODEL_PATH       Hugging Face model directory (default: ../modelzoo/Qwen3.5-4B).
+  MODEL_PATH       Hugging Face model directory (default: ../utils/modelzoo/Qwen3.5-4B).
   GPU_IDS          Comma/space-separated GPU indices (default: 0 through 7).
   BENCHMARKS       Comma/space-separated benchmark list.
                    Supported: babyvision, bigcodebench, blink, chartqa, da2k,

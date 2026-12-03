@@ -10,7 +10,7 @@ case "$MODE" in
     *) echo "MODE must be infer, score, or all: $MODE" >&2; exit 1 ;;
 esac
 
-CKPT="${CKPT:-/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B}"
+CKPT="${CKPT:-$SCRIPT_DIR/../utils/modelzoo/Qwen3.5-9B}"
 DATA_DIR="${DATA_DIR:-$SCRIPT_DIR/LiveCodeBench/data}"
 DOWNLOAD_DATA="${DOWNLOAD_DATA:-1}"
 TENSOR_PARALLEL_SIZE="${TENSOR_PARALLEL_SIZE:-1}"

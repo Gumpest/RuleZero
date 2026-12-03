@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "model": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-27B@step_0",
+  "model_path": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-27B@step_0",
+  "source_global_step": 0,
+  "temperature": 0.3,
+  "top_p": 1.0,
+  "max_tokens": 8192,
+  "seed": 20260917,
+  "prompt_sha256": "8193798312092e16be7553d1d5c6306d6e2e24d80addb14d3b5e942c57d312be"
+}

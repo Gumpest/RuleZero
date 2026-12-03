@@ -1,0 +1,12 @@
+{
+  "seed": 20260917,
+  "sandbox": "subprocess",
+  "sandbox_timeout": 30,
+  "sandbox_cpu_seconds": 20,
+  "sandbox_memory_mb": 2048,
+  "dynamath_demo_count": 3,
+  "dynamath_validation_seeds": 4,
+  "validator_sha256": "fdc6754204ebd0390316b9853da7d3355344af08947341be3557f9c1b59d9a7d",
+  "answer_type": "integer",
+  "plans_per_group": 2
+}

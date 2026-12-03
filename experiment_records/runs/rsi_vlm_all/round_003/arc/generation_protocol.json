@@ -1,0 +1,18 @@
+{
+  "model": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B@step_24",
+  "model_path": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B@step_24",
+  "seed": 220260917,
+  "run_id": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all/round_003/arc:arc",
+  "programs_per_plan": 4,
+  "planner_temperature": 0.7,
+  "coder_temperature": 0.7,
+  "planner_max_tokens": 4096,
+  "coder_max_tokens": 8192,
+  "top_p": 1.0,
+  "memory_file": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all/task_memory/arc.json",
+  "plans_per_group": 2,
+  "train_proposer": true,
+  "source_step": 24,
+  "proposal_mode": "native",
+  "prompt_sha256": "f5054abd86b6558cd4f76f81b3f779407c96820044f2903034bf0a1308775c7c"
+}

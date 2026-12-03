@@ -1,0 +1,13 @@
+{
+  "seed": 120260917,
+  "sandbox": "subprocess",
+  "sandbox_timeout": 30,
+  "sandbox_cpu_seconds": 20,
+  "sandbox_memory_mb": 2048,
+  "raven_generator_root": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/I-RAVEN-Mesh",
+  "raven_generator_commit": "2c2630f8ed1c5427c1bda2e196db61b7756be0ec",
+  "raven_validation_seeds": 4,
+  "validator_sha256": "0f897a7d810bc587e0672399e1af9832d40a41c20a0296684691f08dab9ea80b",
+  "generator_sha256": "f4f6f29ca5eb8442b625f39ac00ed1c8e33c5266af0e7695d512e1cc6929afa1",
+  "choices": 8
+}

@@ -1,0 +1,19 @@
+{
+  "accepted": 207,
+  "train": 207,
+  "val": 0,
+  "train_val_family_overlap": false,
+  "split_fallback": false,
+  "frontier_before_cap": 207,
+  "accepted_families": 157,
+  "hard": 84,
+  "easy": 217,
+  "score_errors": 15,
+  "quality_rejected": 0,
+  "min_accepted_target": 334,
+  "max_accepted": 1334,
+  "export_capacity": null,
+  "warning": "only 207 tasks met the strict 1..6/8 frontier; inspect rejections or generate more candidates",
+  "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all/round_001/arc/accepted_train.parquet",
+  "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all/round_001/arc/accepted_val.parquet"
+}

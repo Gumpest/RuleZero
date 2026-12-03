@@ -1,0 +1,18 @@
+{
+  "accepted": 532,
+  "train": 532,
+  "val": 0,
+  "train_val_family_overlap": false,
+  "split_fallback": false,
+  "frontier_before_cap": 532,
+  "accepted_families": 379,
+  "hard": 386,
+  "easy": 432,
+  "score_errors": 34,
+  "quality_rejected": 0,
+  "min_accepted_target": 1000,
+  "max_accepted": 4000,
+  "warning": "only 532 tasks met the strict 1..6/8 frontier; inspect rejections or generate more candidates",
+  "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer/runs/self_evolve_barc_v3/round_001/accepted_train.parquet",
+  "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/proposer/runs/self_evolve_barc_v3/round_001/accepted_val.parquet"
+}

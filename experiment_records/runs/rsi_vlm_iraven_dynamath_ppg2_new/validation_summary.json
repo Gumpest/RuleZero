@@ -1,0 +1,10 @@
+{
+  "0": {
+    "tasks": 1000,
+    "exact_accuracy": 0.62
+  },
+  "10": {
+    "tasks": 1000,
+    "exact_accuracy": 0.622
+  }
+}

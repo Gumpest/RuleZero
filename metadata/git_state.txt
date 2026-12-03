@@ -1,0 +1,35 @@
+HEAD: 0f6e814a22283093fd166e8d369c5438a243d06a
+
+ M .gitignore
+ M tests/utils/dataset/test_rl_dataset_on_cpu.py
+ M tests/workers/rollout/rollout_vllm/test_vllm_abort.py
+ M verl/trainer/ppo/ray_trainer.py
+ M verl/trainer/runtime_env.yaml
+ M verl/utils/dataset/rl_dataset.py
+ M verl/workers/rollout/llm_server.py
+ M verl/workers/rollout/vllm_rollout/vllm_async_server.py
+?? data
+?? examples/data_preprocess/arc_agi.py
+?? examples/data_preprocess/prepare_multimodal_difficulty.py
+?? examples/generation/multimodal_difficulty.py
+?? examples/reward_function/
+?? proposer/
+?? proposer_arc_raven/
+?? proposer_arc_raven_math/
+?? proposer_arc_raven_math_visual_reward/
+?? ray_platform_qwen3_5_9b_arc_megatron.sh
+?? run.sh
+?? run_qwen3_5_9b_multimodal_difficulty.sh
+?? runs/
+?? tests/utils/reward_score/test_multimodal_difficulty_reward_on_cpu.py
+?? verl/trainer/runtime_env_shared_fs.yaml
+
+ .gitignore                                         |  1 +
+ tests/utils/dataset/test_rl_dataset_on_cpu.py      | 51 ++++++++++++++++++++++
+ .../rollout/rollout_vllm/test_vllm_abort.py        | 32 ++++++++++++++
+ verl/trainer/ppo/ray_trainer.py                    | 14 +++++-
+ verl/trainer/runtime_env.yaml                      |  5 ++-
+ verl/utils/dataset/rl_dataset.py                   | 23 ++++++++++
+ verl/workers/rollout/llm_server.py                 |  9 +++-
+ .../rollout/vllm_rollout/vllm_async_server.py      |  8 ++++
+ 8 files changed, 138 insertions(+), 5 deletions(-)

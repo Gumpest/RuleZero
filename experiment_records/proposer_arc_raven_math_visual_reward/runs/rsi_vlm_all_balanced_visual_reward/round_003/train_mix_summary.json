@@ -1,0 +1,28 @@
+{
+  "algorithm": "smallest_normalized_v1",
+  "ratio": {
+    "arc": 1,
+    "iraven_mesh": 1,
+    "dynamath": 1
+  },
+  "available": {
+    "arc": 491,
+    "iraven_mesh": 548,
+    "dynamath": 235
+  },
+  "selected": {
+    "arc": 235,
+    "iraven_mesh": 235,
+    "dynamath": 235
+  },
+  "normalization_scale": {
+    "numerator": 235,
+    "denominator": 1
+  },
+  "selection_seeds": {
+    "arc": 15007051948316371915,
+    "iraven_mesh": 10462109698289969852,
+    "dynamath": 14840860607568171110
+  },
+  "total_selected": 705
+}

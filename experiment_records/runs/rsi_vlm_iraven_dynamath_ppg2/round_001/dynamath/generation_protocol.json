@@ -1,0 +1,40 @@
+{
+  "model": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B@step_0",
+  "model_path": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/modelzoo/Qwen3.5-9B@step_0",
+  "seed": 20260917,
+  "run_id": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_iraven_dynamath_ppg2/round_001/dynamath:dynamath",
+  "programs_per_plan": 4,
+  "planner_temperature": 0.4,
+  "coder_temperature": 1.0,
+  "planner_max_tokens": 4096,
+  "coder_max_tokens": 8192,
+  "top_p": 1.0,
+  "memory_file": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_iraven_dynamath_ppg2/task_memory/dynamath.json",
+  "plans_per_group": 2,
+  "train_proposer": true,
+  "source_step": 0,
+  "proposal_mode": "dynamath_constrained_choice_v3",
+  "prompt_sha256": "f737739d608e56206df139312223eebac9fdb238b5e9813ffeffc4e759d970ce",
+  "dsl_sha256": "bf0783cce5dcbc587a61ac875e5192d247ed162040a713f8a2ad621dd58d2774",
+  "contract_audit_sha256": "c8db7efb052c0c945dc8431121e5a5fbf9be08797941b6a4f1998e9f60b8e922",
+  "semantic_axes": [
+    "topic",
+    "rule",
+    "multiplier",
+    "offset",
+    "value_band"
+  ],
+  "locked_semantic_axes": [
+    "topic",
+    "value_band"
+  ],
+  "free_semantic_axes": [
+    "rule",
+    "multiplier",
+    "offset"
+  ],
+  "freedom_score": "3/5",
+  "multiplier_menu_size": 3,
+  "offset_menu_size": 5,
+  "families": 11
+}

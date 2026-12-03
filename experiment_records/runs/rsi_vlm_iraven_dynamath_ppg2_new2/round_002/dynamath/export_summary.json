@@ -1,0 +1,27 @@
+{
+  "accepted": 530,
+  "train": 530,
+  "val": 0,
+  "train_val_family_overlap": false,
+  "split_fallback": false,
+  "frontier_before_cap": 530,
+  "accepted_families": 530,
+  "hard": 167,
+  "easy": 403,
+  "score_errors": 0,
+  "quality_rejected": 0,
+  "min_accepted_target": 1000,
+  "max_accepted": 4000,
+  "export_capacity": {
+    "frontier_before_cap": 530,
+    "capacity_after_family_cap": 530,
+    "families": 530,
+    "hard": 167,
+    "easy": 403,
+    "score_errors": 0,
+    "quality_rejected": 0
+  },
+  "warning": "only 530 tasks met the strict 1..6/8 frontier; inspect rejections or generate more candidates",
+  "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_iraven_dynamath_ppg2_new2/round_002/dynamath/accepted_train.parquet",
+  "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_iraven_dynamath_ppg2_new2/round_002/dynamath/accepted_val.parquet"
+}

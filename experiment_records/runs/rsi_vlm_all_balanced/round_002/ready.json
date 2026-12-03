@@ -1,0 +1,447 @@
+{
+  "source_step": 12,
+  "parquet_sha256": "c801ebd17daffc8db897049eebcbc7b0a7c232906205cabd212608246cbebb4a",
+  "tasks": {
+    "arc": {
+      "generate": {
+        "requested": 4000,
+        "records": 4000,
+        "valid_code": 3527
+      },
+      "verify": {
+        "eligible_raw": 3527,
+        "verified_total": 1397,
+        "accepted_new": 1397,
+        "rejected_new": 2130
+      },
+      "score": {
+        "verified": 1397,
+        "scored": 1388,
+        "errors": 9,
+        "frontier": 0,
+        "freedom_contract": null
+      },
+      "proposer": {
+        "proposer_sha256": "64d438fa665c1c729bbdaac5259ba9e762ac70098b3e95bb16a8ef21c70cde5b",
+        "proposer_groups": {
+          "planner": 494,
+          "coder": 888
+        }
+      },
+      "export": {
+        "accepted": 525,
+        "train": 525,
+        "val": 0,
+        "train_val_family_overlap": false,
+        "split_fallback": false,
+        "frontier_before_cap": 525,
+        "accepted_families": 366,
+        "hard": 245,
+        "easy": 618,
+        "score_errors": 9,
+        "quality_rejected": 0,
+        "min_accepted_target": 334,
+        "max_accepted": 1334,
+        "export_capacity": null,
+        "warning": null,
+        "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/arc/accepted_train.parquet",
+        "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/arc/accepted_val.parquet"
+      }
+    },
+    "iraven_mesh": {
+      "generate": {
+        "requested": 4000,
+        "records": 4000,
+        "valid_code": 3983
+      },
+      "verify": {
+        "eligible_raw": 3983,
+        "verified_total": 512,
+        "accepted_new": 512,
+        "rejected_new": 3471
+      },
+      "repair": {
+        "targeted": 1574,
+        "records": 1574,
+        "valid_code": 1574
+      },
+      "verify_repair": {
+        "eligible_raw": 5557,
+        "verified_total": 776,
+        "accepted_new": 264,
+        "rejected_new": 1310
+      },
+      "score": {
+        "verified": 776,
+        "scored": 776,
+        "errors": 0,
+        "frontier": 0,
+        "freedom_contract": null
+      },
+      "proposer": {
+        "proposer_sha256": "841b94e5dd4646a5b68e40989a1ccbbed768877b5f9f19ca4464a94a2fc7024e",
+        "proposer_groups": {
+          "planner": 415,
+          "coder": 909
+        }
+      },
+      "export": {
+        "accepted": 598,
+        "train": 598,
+        "val": 0,
+        "train_val_family_overlap": false,
+        "split_fallback": false,
+        "frontier_before_cap": 598,
+        "accepted_families": 362,
+        "hard": 160,
+        "easy": 18,
+        "score_errors": 0,
+        "quality_rejected": 0,
+        "min_accepted_target": 333,
+        "max_accepted": 1333,
+        "export_capacity": null,
+        "warning": null,
+        "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/iraven_mesh/accepted_train.parquet",
+        "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/iraven_mesh/accepted_val.parquet"
+      }
+    },
+    "dynamath": {
+      "generate": {
+        "requested": 4000,
+        "records": 4000,
+        "valid_code": 3960
+      },
+      "verify": {
+        "eligible_raw": 3960,
+        "verified_total": 769,
+        "accepted_new": 769,
+        "rejected_new": 3191,
+        "v3_contract_eligible": 769,
+        "v3_contract_rejected": 0,
+        "effective_freedom": 0.5398871497660954,
+        "effective_freedom_target_met": true
+      },
+      "score": {
+        "verified": 769,
+        "scored": 769,
+        "errors": 0,
+        "frontier": 395,
+        "freedom_contract": {
+          "contract": "dynamath_v3_semantic_freedom",
+          "freedom_score": "3/5",
+          "declared_freedom": 0.6,
+          "effective_freedom": 0.5398871497660954,
+          "effective_freedom_target": 0.48,
+          "effective_freedom_target_met": true,
+          "conditional_choice_entropy": {
+            "rule": 0.9270016214360148,
+            "multiplier": 0.8821224133415112,
+            "offset": 0.8903117140529507
+          },
+          "verified": 769,
+          "eligible": 769,
+          "rejected": 0,
+          "violation_counts": {},
+          "free_axis_value_histograms": {
+            "rule": {
+              "bar_max": 60,
+              "bar_mean": 78,
+              "bar_range": 59,
+              "bar_sum": 82,
+              "line_intercept": 52,
+              "line_slope": 84,
+              "line_value": 85,
+              "rectangle_area": 75,
+              "rectangle_perimeter": 44,
+              "right_triangle_hypotenuse": 74,
+              "triangle_area": 76
+            },
+            "multiplier": {
+              "-1": 106,
+              "-2": 136,
+              "-3": 142,
+              "1": 31,
+              "2": 184,
+              "3": 170
+            },
+            "offset": {
+              "-1": 16,
+              "-10": 32,
+              "-11": 44,
+              "-12": 34,
+              "-2": 22,
+              "-3": 21,
+              "-4": 28,
+              "-5": 34,
+              "-6": 31,
+              "-7": 33,
+              "-8": 37,
+              "-9": 40,
+              "0": 7,
+              "1": 21,
+              "10": 38,
+              "11": 37,
+              "12": 32,
+              "2": 22,
+              "3": 31,
+              "4": 43,
+              "5": 43,
+              "6": 33,
+              "7": 31,
+              "8": 32,
+              "9": 27
+            }
+          },
+          "free_axis_menu_rank_histograms": {
+            "rule": {
+              "0": 310,
+              "1": 197,
+              "2": 168,
+              "3": 94
+            },
+            "multiplier": {
+              "0": 268,
+              "1": 282,
+              "2": 219
+            },
+            "offset": {
+              "0": 223,
+              "1": 210,
+              "2": 142,
+              "3": 116,
+              "4": 78
+            }
+          },
+          "choice_rank_tuple_histogram": {
+            "0/0/0": 48,
+            "0/0/1": 36,
+            "0/0/2": 13,
+            "0/0/3": 12,
+            "0/0/4": 10,
+            "0/1/0": 32,
+            "0/1/1": 33,
+            "0/1/2": 21,
+            "0/1/3": 18,
+            "0/1/4": 9,
+            "0/2/0": 26,
+            "0/2/1": 18,
+            "0/2/2": 12,
+            "0/2/3": 14,
+            "0/2/4": 8,
+            "1/0/0": 20,
+            "1/0/1": 21,
+            "1/0/2": 11,
+            "1/0/3": 8,
+            "1/0/4": 4,
+            "1/1/0": 18,
+            "1/1/1": 26,
+            "1/1/2": 13,
+            "1/1/3": 12,
+            "1/1/4": 6,
+            "1/2/0": 13,
+            "1/2/1": 17,
+            "1/2/2": 13,
+            "1/2/3": 8,
+            "1/2/4": 7,
+            "2/0/0": 19,
+            "2/0/1": 14,
+            "2/0/2": 8,
+            "2/0/3": 4,
+            "2/0/4": 7,
+            "2/1/0": 12,
+            "2/1/1": 9,
+            "2/1/2": 18,
+            "2/1/3": 10,
+            "2/1/4": 7,
+            "2/2/0": 9,
+            "2/2/1": 17,
+            "2/2/2": 13,
+            "2/2/3": 11,
+            "2/2/4": 10,
+            "3/0/0": 12,
+            "3/0/1": 8,
+            "3/0/2": 6,
+            "3/0/3": 5,
+            "3/0/4": 2,
+            "3/1/0": 12,
+            "3/1/1": 5,
+            "3/1/2": 6,
+            "3/1/3": 9,
+            "3/1/4": 6,
+            "3/2/0": 2,
+            "3/2/1": 6,
+            "3/2/2": 8,
+            "3/2/3": 5,
+            "3/2/4": 2
+          },
+          "unique_choice_rank_tuples": 60,
+          "locked_axis_histograms": {
+            "topic": {
+              "chart": 279,
+              "function": 221,
+              "geometry": 269
+            },
+            "value_band": {
+              "large": 215,
+              "medium": 265,
+              "small": 289
+            },
+            "palette": {
+              "blue": 192,
+              "green": 201,
+              "orange": 185,
+              "purple": 191
+            },
+            "layout": {
+              "grid": 377,
+              "plain": 392
+            }
+          },
+          "selection_file": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/dynamath/solver_eligible_v3.jsonl",
+          "selection_file_sha256": "416be8f235eaf4834b3ffe904feed94c28a141cc1ccfcd17e395e9283f9ed9e8",
+          "ordered_task_ids_sha256": "971312e8d4ace4c4ca96c4fdf0b81d3219a4912063e8a989bfc0e86ce0decbb3"
+        }
+      },
+      "proposer": {
+        "proposer_sha256": "f6eae942ecf0b81561b6b2d5c914ce0f9805ad26aedbf643bee684b790adee02",
+        "proposer_groups": {
+          "planner": 468,
+          "coder": 958
+        }
+      },
+      "export": {
+        "accepted": 395,
+        "train": 395,
+        "val": 0,
+        "train_val_family_overlap": false,
+        "split_fallback": false,
+        "frontier_before_cap": 395,
+        "accepted_families": 395,
+        "hard": 140,
+        "easy": 234,
+        "score_errors": 0,
+        "quality_rejected": 0,
+        "min_accepted_target": 333,
+        "max_accepted": 1333,
+        "export_capacity": {
+          "frontier_before_cap": 395,
+          "capacity_after_family_cap": 395,
+          "families": 395,
+          "hard": 140,
+          "easy": 234,
+          "score_errors": 0,
+          "quality_rejected": 0
+        },
+        "warning": null,
+        "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/dynamath/accepted_train.parquet",
+        "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/dynamath/accepted_val.parquet"
+      }
+    }
+  },
+  "proposer": {
+    "proposer_sha256": "230d102037869b0d63856bd94bee54c66f18076785e1858d8e73966de575b36f",
+    "proposer_groups": {
+      "planner": 1377,
+      "coder": 2755
+    }
+  },
+  "export": {
+    "train": 1185,
+    "val": 0,
+    "by_task": {
+      "arc": {
+        "accepted": 525,
+        "train": 525,
+        "val": 0,
+        "train_val_family_overlap": false,
+        "split_fallback": false,
+        "frontier_before_cap": 525,
+        "accepted_families": 366,
+        "hard": 245,
+        "easy": 618,
+        "score_errors": 9,
+        "quality_rejected": 0,
+        "min_accepted_target": 334,
+        "max_accepted": 1334,
+        "export_capacity": null,
+        "warning": null,
+        "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/arc/accepted_train.parquet",
+        "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/arc/accepted_val.parquet"
+      },
+      "iraven_mesh": {
+        "accepted": 598,
+        "train": 598,
+        "val": 0,
+        "train_val_family_overlap": false,
+        "split_fallback": false,
+        "frontier_before_cap": 598,
+        "accepted_families": 362,
+        "hard": 160,
+        "easy": 18,
+        "score_errors": 0,
+        "quality_rejected": 0,
+        "min_accepted_target": 333,
+        "max_accepted": 1333,
+        "export_capacity": null,
+        "warning": null,
+        "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/iraven_mesh/accepted_train.parquet",
+        "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/iraven_mesh/accepted_val.parquet"
+      },
+      "dynamath": {
+        "accepted": 395,
+        "train": 395,
+        "val": 0,
+        "train_val_family_overlap": false,
+        "split_fallback": false,
+        "frontier_before_cap": 395,
+        "accepted_families": 395,
+        "hard": 140,
+        "easy": 234,
+        "score_errors": 0,
+        "quality_rejected": 0,
+        "min_accepted_target": 333,
+        "max_accepted": 1333,
+        "export_capacity": {
+          "frontier_before_cap": 395,
+          "capacity_after_family_cap": 395,
+          "families": 395,
+          "hard": 140,
+          "easy": 234,
+          "score_errors": 0,
+          "quality_rejected": 0
+        },
+        "warning": null,
+        "parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/dynamath/accepted_train.parquet",
+        "val_parquet": "/mnt/bn/bes-mllm-shared/zhangyuan.kevin/verl_npu/runs/rsi_vlm_all_balanced/round_002/dynamath/accepted_val.parquet"
+      }
+    },
+    "train_mix": {
+      "algorithm": "smallest_normalized_v1",
+      "ratio": {
+        "arc": 1,
+        "iraven_mesh": 1,
+        "dynamath": 1
+      },
+      "available": {
+        "arc": 525,
+        "iraven_mesh": 598,
+        "dynamath": 395
+      },
+      "selected": {
+        "arc": 395,
+        "iraven_mesh": 395,
+        "dynamath": 395
+      },
+      "normalization_scale": {
+        "numerator": 395,
+        "denominator": 1
+      },
+      "selection_seeds": {
+        "arc": 9550096223070289209,
+        "iraven_mesh": 5526160895471770749,
+        "dynamath": 7346161950310715960
+      },
+      "total_selected": 1185
+    }
+  }
+}

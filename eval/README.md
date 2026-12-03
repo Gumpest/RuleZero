@@ -9,7 +9,7 @@ the evaluators and tests for benchmarks that are not selected by that script.
 Validate the launcher without starting inference:
 
 ```bash
-cd /mnt/bn/bes-mllm-shared/zhangyuan.kevin/ARC-Zero/eval
+cd eval
 DRY_RUN=1 ./run2.sh
 ```
 
@@ -19,7 +19,7 @@ Start the full evaluation:
 ./run2.sh
 ```
 
-The defaults use `../modelzoo/Qwen3.5-9B` and GPUs `0,1,2,3,4,5,6,7`.
+The defaults use `../utils/modelzoo/Qwen3.5-9B` and GPUs `0,1,2,3,4,5,6,7`.
 They can be overridden without editing the script:
 
 ```bash
