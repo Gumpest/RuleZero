@@ -1,0 +1,52 @@
+# Required Python files and symbolic links in this minimal run2 bundle.
+eval/
+├── BabyVision/
+│   ├── babyvision_eval/
+│   │   ├── compute_score.py
+│   │   ├── evaluate_vllm_model.py
+│   │   └── utils.py
+│   └── data -> ../../BabyVision/data
+├── DA-2K -> ../ood_eval/DA-2K
+├── ERQA -> ../ood_eval/ERQA
+├── EvalPlus -> ../ood_eval/EvalPlus
+├── HallusionBench -> ../ood_eval/HallusionBench
+├── LiveCodeBench/
+│   ├── __init__.py
+│   ├── data -> ../../ood_eval/LiveCodeBench/data
+│   └── download_data.py
+├── LogicVista -> ../ood_eval/LogicVista
+├── MARVEL -> ../ood_eval/MARVEL
+├── MathVerse -> ../ood_eval/MathVerse
+├── MathVista -> ../ood_eval/MathVista
+├── MMMU -> ../ood_eval/MMMU
+├── MMMU-Pro -> ../ood_eval/MMMU-Pro
+├── MMSI-Bench -> ../ood_eval/MMSI-Bench
+├── PerceptionBench -> ../ood_eval/PerceptionBench
+├── VisuLogic -> ../ood_eval/VisuLogic
+├── We-Math -> ../ood_eval/We-Math
+└── evaluation/
+    ├── choice_eval_common.py
+    ├── da2k_eval.py
+    ├── erqa_eval.py
+    ├── eval_common.py
+    ├── evalplus_eval.py
+    ├── hallusionbench_eval.py
+    ├── livecodebench_eval.py
+    ├── livecodebench_official/
+    │   ├── __init__.py
+    │   ├── compute_code_generation_metrics.py
+    │   ├── pass_k_utils.py
+    │   └── testing_util.py
+    ├── livecodebench_worker.py
+    ├── logicvista_eval.py
+    ├── marvel_eval.py
+    ├── mathverse_eval.py
+    ├── mathverse_prompts.py
+    ├── mathvista_eval.py
+    ├── mmmu_eval.py
+    ├── mmmu_pro_eval.py
+    ├── mmsi_bench_eval.py
+    ├── parquet_vqa_common.py
+    ├── perceptionbench_eval.py
+    ├── visulogic_eval.py
+    └── wemath_eval.py

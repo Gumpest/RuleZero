@@ -1,0 +1,41 @@
+{
+  "benchmark": "LiveCodeBench code_generation_lite release_v5",
+  "dataset_repo": "livecodebench/code_generation_lite",
+  "dataset_revision": "0687ab61843a90a0cc864a2b67db729861cd0ae5",
+  "upstream_repo": "https://github.com/LiveCodeBench/LiveCodeBench",
+  "upstream_commit": "28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24",
+  "total_rows": 880,
+  "total_size": 4351691581,
+  "files": [
+    {
+      "name": "test.jsonl",
+      "size": 1252609773,
+      "sha256": "2bd02b38beb48e8c46b5b9987095d999ff38cd8efc255ea5d58974317c48f63f",
+      "rows": 400
+    },
+    {
+      "name": "test2.jsonl",
+      "size": 713377060,
+      "sha256": "095df7c5daf15f882c51a9deb84085cff1e073495a5dbcf95015a564d485f3a3",
+      "rows": 111
+    },
+    {
+      "name": "test3.jsonl",
+      "size": 623360766,
+      "sha256": "28ed26cc83363ce3f1fe2d5fad9f8393077beb1907b167a31bd3b32f80801b79",
+      "rows": 101
+    },
+    {
+      "name": "test4.jsonl",
+      "size": 1204644685,
+      "sha256": "d711138ddaebfcf5f8ec6a4283ee677298c0f5c5d374a235af92aaf0584510da",
+      "rows": 101
+    },
+    {
+      "name": "test5.jsonl",
+      "size": 557699297,
+      "sha256": "7f77571c2a6df0c2a72a3277650309f67e01e0008e18117e624633df53f81214",
+      "rows": 167
+    }
+  ]
+}
