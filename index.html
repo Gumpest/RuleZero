@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuleZero: Rule-First Self-Play for Visual Reasoning</title>
+  <meta name="description" content="RuleZero: A Rule-First Self-Play framework enabling Vision-Language Models to boost visual reasoning via executable rules, verified labels, and Modality Mirror Views with zero external visual data." />
+  <meta property="og:title" content="RuleZero: Rule-First Self-Play for Visual Reasoning" />
+  <meta property="og:description" content="Rule-first self-improvement for VLMs with zero pre-collected images or pseudo-labels." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23212026'/%3E%3Crect x='4' y='4' width='7' height='7' rx='1.5' fill='%23464552'/%3E%3Crect x='12.5' y='4' width='7' height='7' rx='1.5' fill='%2382ACEF'/%3E%3Crect x='21' y='4' width='7' height='7' rx='1.5' fill='%23464552'/%3E%3Crect x='4' y='12.5' width='7' height='7' rx='1.5' fill='%23E3BA73'/%3E%3Crect x='12.5' y='12.5' width='7' height='7' rx='1.5' fill='%2382ACEF'/%3E%3Crect x='21' y='12.5' width='7' height='7' rx='1.5' fill='%23464552'/%3E%3Crect x='4' y='21' width='7' height='7' rx='1.5' fill='%23E3BA73'/%3E%3Crect x='12.5' y='21' width='7' height='7' rx='1.5' fill='%23E3BA73'/%3E%3Crect x='21' y='21' width='7' height='7' rx='1.5' fill='%23464552'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Minimal Navigation -->
+  <header class="site-nav" id="top">
+    <div class="nav-inner">
+      <a href="#top" class="brand" aria-label="RuleZero Home">
+        <span class="brand-grid" aria-hidden="true">
+          <i></i><i class="b"></i><i></i>
+          <i class="g"></i><i class="b"></i><i></i>
+          <i class="g"></i><i class="g"></i><i></i>
+        </span>
+        <span class="brand-name">RuleZero</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#video">Video</a>
+        <a href="#overview">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#tasks">Tasks</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+      <button class="nav-menu-btn" id="navMenuBtn" aria-label="Toggle Menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#video">Video</a>
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#tasks">Tasks</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION (directly echoing Frame 00:00 of RuleZero.mp4) -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="dot-mint"></span>
+            <span>Zero External Images · Zero Pseudo-Labels</span>
+          </div>
+          <h1 class="hero-title">
+            <span class="accent-lavender">RuleZero</span>
+          </h1>
+          <p class="hero-subtitle">Rule-First Self-Play for Visual Reasoning</p>
+
+          <div class="authors">
+            <span>Yuan Zhang<sup>1</sup></span>,
+            <span>Junwen Pan<sup>2</sup></span>,
+            <span>Qizhe Zhang<sup>1</sup></span>,
+            <span>Tao Huang<sup>3</sup></span>,
+            <span>Jinchang Xu<sup>1</sup></span>,
+            <span>Kuan Cheng<sup>1</sup></span>,
+            <span>Chang Liu<sup>4</sup></span>,
+            <span>Shanghang Zhang<sup>1&dagger;</sup></span>
+          </div>
+
+          <div class="affiliations">
+            <span><sup>1</sup>School of Computer Science, Peking University</span>
+            <span><sup>2</sup>Tianjin University</span>
+            <span><sup>3</sup>Shanghai Jiao Tong University</span>
+            <span><sup>4</sup>Chinese Academy of Sciences</span>
+          </div>
+
+          <!-- Action Links — Replace href="#" with your arXiv / GitHub / HuggingFace URLs -->
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#video">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+              <span>Watch Video</span>
+            </a>
+            <a class="btn btn-ghost" href="#" data-placeholder-link="Paper / arXiv">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+              <span>Paper</span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/Gumpest/RuleZero" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.35 9.35 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
+              <span>Code</span>
+            </a>
+            <a class="btn btn-ghost" href="#" data-placeholder-link="Model Checkpoints">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              <span>Models</span>
+            </a>
+            <a class="btn btn-ghost" href="#bibtex">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>BibTeX</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Interactive Iconic 3x3 Rule Grid Widget (matches video intro & 01:05) -->
+        <div class="hero-visual">
+          <div class="grid-stage" id="heroGridStage">
+            <div class="grid-stage-header">
+              <span class="stage-badge" id="heroStepLabel">Input Grid</span>
+              <span class="stage-rule-code" id="heroStepFormula">s = sample(rule, z)</span>
+            </div>
+            <div class="iconic-grid" id="heroGrid" role="img" aria-label="Interactive 3 by 3 RuleZero grid transformation">
+              <!-- Populated by JS -->
+            </div>
+            <div class="grid-stage-controls">
+              <button class="step-pill active" data-hero-step="0">Input</button>
+              <button class="step-pill" data-hero-step="1">1. Flip H</button>
+              <button class="step-pill" data-hero-step="2">2. Swap Colors</button>
+              <button class="step-pill step-play" id="heroAutoBtn" title="Toggle Auto-Play">Pause</button>
+            </div>
+            <p class="stage-caption">Executable rule jointly produces the visual task and its verified label <span class="mono accent-mint">y*</span>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Highlights Strip -->
+      <div class="container">
+        <div class="stat-strip">
+          <div class="stat-item">
+            <div class="stat-num accent-lavender">0</div>
+            <div class="stat-desc">Pre-collected images or human labels required</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num accent-mint">17 / 17</div>
+            <div class="stat-desc">Benchmarks improved on Qwen3.5-9B</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num accent-blue">+4.1 pts</div>
+            <div class="stat-desc">Macro-average gain across 6 capability domains</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num accent-gold">3% vs 65%</div>
+            <div class="stat-desc">Label error: Rule execution vs. Majority Vote</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMBEDDED VIDEO SECTION -->
+    <section class="section" id="video">
+      <div class="container">
+        <div class="section-head">
+          <h2>Video Overview</h2>
+          <p>A 4-minute visual walkthrough of RuleZero — from rule-first synthesis and Modality Mirror Views to benchmark generalization.</p>
+        </div>
+
+        <div class="video-shell">
+          <div class="video-frame">
+            <video
+              id="mainVideo"
+              controls
+              playsinline
+              preload="metadata"
+              poster="assets/video-poster.svg"
+            >
+              <source src="assets/RuleZero.mp4" type="video/mp4" />
+              Your browser does not support HTML5 video.
+            </video>
+          </div>
+
+          <div class="video-chapters" aria-label="Video chapters">
+            <div class="chapters-label">Jump to chapter</div>
+            <div class="chapters-list" id="chapterList">
+              <button class="chapter-btn active" data-time="0"><span>0:00</span> Intro &amp; Task Families</button>
+              <button class="chapter-btn" data-time="31"><span>0:31</span> Why Rule-First?</button>
+              <button class="chapter-btn" data-time="47"><span>0:47</span> Majority Vote Fails</button>
+              <button class="chapter-btn" data-time="65"><span>1:05</span> Start with a Rule</button>
+              <button class="chapter-btn" data-time="102"><span>1:42</span> Modality Mirror Views</button>
+              <button class="chapter-btn" data-time="120"><span>2:00</span> Visual Bridging Reward</button>
+              <button class="chapter-btn" data-time="143"><span>2:23</span> Co-Evolving Roles</button>
+              <button class="chapter-btn" data-time="167"><span>2:47</span> Benchmark Results</button>
+              <button class="chapter-btn" data-time="207"><span>3:27</span> Label Reliability</button>
+              <button class="chapter-btn" data-time="243"><span>4:03</span> Loop Dynamics</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERVIEW: ABSTRACT, THREE IDEAS, PARADIGM TABLE, TASK FAMILIES -->
+    <section class="section" id="overview">
+      <div class="container">
+        <div class="section-head">
+          <h2>Create the Task, Know the Answer</h2>
+          <p>Existing multimodal self-play methods are bottlenecked by external image collections and noisy majority-voted pseudo-labels. RuleZero flips the script: start with an executable rule.</p>
+        </div>
+
+        <div class="overview-split">
+          <div class="abstract-card">
+            <div class="card-kicker">Abstract</div>
+            <p>
+              Self-play has emerged as a key paradigm for large language models to achieve recursive self-improvement through self-generated reasoning tasks. However, existing self-play methods for vision-language models rely on external image collections or pseudo-labels — constraining task scope and bottlenecking learning to collective consensus.
+            </p>
+            <p>
+              We present <strong class="accent-lavender">RuleZero</strong>, a rule-first self-improvement framework enabling VLMs to boost reasoning capabilities via verified labels with <strong>zero pre-collected visual data or human intervention</strong>. Three co-evolving roles initialized from a single base VLM — a <span class="accent-lavender">Proposer</span>, a <span class="accent-blue">Synthesizer</span>, and a <span class="accent-mint">Solver</span> — generate executable rule-governed visual tasks with code-verified golden labels.
+            </p>
+            <p>
+              Crucially, the rule-first formulation enables <strong>Modality Mirror Views</strong> (information-equivalent textual and visual encodings of the same task) and a <strong>Visual Bridging Reward</strong> that prioritizes instances solvable textually yet challenging visually. Trained via GRPO, RuleZero achieves substantial gains across 17 benchmarks spanning logic, math, perception, spatial intelligence, and code.
+            </p>
+          </div>
+
+          <div class="three-ideas">
+            <div class="card-kicker">Three Ideas Behind RuleZero</div>
+            <div class="idea-item">
+              <div class="idea-num">01</div>
+              <div>
+                <h3 class="accent-lavender">Executable rules, verified answers</h3>
+                <p>Each synthesized program computes the ground-truth label <span class="mono">y*</span> directly from the underlying rule before rendering — eliminating majority-vote noise.</p>
+              </div>
+            </div>
+            <div class="idea-item">
+              <div class="idea-num">02</div>
+              <div>
+                <h3 class="accent-blue">Mirror views reveal visual gaps</h3>
+                <p>Lossless textual and visual encodings of the exact same task expose genuine visual weaknesses and eliminate language-only shortcuts.</p>
+              </div>
+            </div>
+            <div class="idea-item">
+              <div class="idea-num">03</div>
+              <div>
+                <h3 class="accent-mint">Generation and solving improve together</h3>
+                <p>A single shared policy co-evolves across Proposer, Synthesizer, and Solver roles via GRPO, driving gains even on out-of-domain math, spatial, and coding tasks.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paradigm Comparison (Fig. 2) -->
+        <div class="subblock">
+          <div class="subblock-head">
+            <h3>Comparison of VLM Self-Improvement Paradigms</h3>
+            <span class="subblock-note">Figure 2 in paper</span>
+          </div>
+          <div class="paradigm-grid">
+            <div class="paradigm-card">
+              <div class="paradigm-title">Image-Conditioned</div>
+              <div class="paradigm-ex">e.g., VisPlay, V-Zero</div>
+              <div class="paradigm-flow">External images → Proposer / Solver → Majority vote</div>
+              <div class="paradigm-checks">
+                <div class="check-row no"><span>×</span> No External Images</div>
+                <div class="check-row no"><span>×</span> Verifiable Labels</div>
+              </div>
+            </div>
+            <div class="paradigm-card">
+              <div class="paradigm-title">Game-Based</div>
+              <div class="paradigm-ex">e.g., Vision-Zero</div>
+              <div class="paradigm-flow">External images → Deduction game → Predefined ID</div>
+              <div class="paradigm-checks">
+                <div class="check-row no"><span>×</span> No External Images</div>
+                <div class="check-row yes"><span>✓</span> Verifiable Labels</div>
+              </div>
+            </div>
+            <div class="paradigm-card">
+              <div class="paradigm-title">Image-First Code</div>
+              <div class="paradigm-ex">e.g., MM-Zero</div>
+              <div class="paradigm-flow">Coder → SVG images → Majority vote</div>
+              <div class="paradigm-checks">
+                <div class="check-row yes"><span>✓</span> No External Images</div>
+                <div class="check-row no"><span>×</span> Verifiable Labels</div>
+              </div>
+            </div>
+            <div class="paradigm-card paradigm-ours">
+              <div class="ours-pill">Ours</div>
+              <div class="paradigm-title accent-mint">Rule-First Code</div>
+              <div class="paradigm-ex">RuleZero</div>
+              <div class="paradigm-flow">Shared VLM → Program → Execute → Task + Label y*</div>
+              <div class="paradigm-checks">
+                <div class="check-row yes"><span>✓</span> No External Images</div>
+                <div class="check-row yes"><span>✓</span> Verifiable Labels</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Three Self-Verifiable Task Families (echoing Frame 00:08 of RuleZero.mp4) -->
+        <div class="subblock">
+          <div class="subblock-head">
+            <h3>Three Rule-Governed Task Families</h3>
+            <span class="subblock-note">Seed visual tasks supporting self-verification &amp; lossless textual mirrors</span>
+          </div>
+          <div class="families-grid">
+            <!-- Logical Card -->
+            <div class="family-card">
+              <div class="family-label accent-blue">Logical</div>
+              <div class="family-canvas">
+                <svg viewBox="0 0 260 116" aria-label="Logical grid transformation example">
+                  <g transform="translate(14, 14)">
+                    <rect x="-4" y="-4" width="88" height="88" rx="7" fill="#23222A" stroke="#4D4C5C" stroke-width="1.2"/>
+                    <rect x="0" y="0" width="24" height="24" rx="3" fill="#464552"/>
+                    <rect x="28" y="0" width="24" height="24" rx="3" fill="#82ACEF"/>
+                    <rect x="56" y="0" width="24" height="24" rx="3" fill="#464552"/>
+                    <rect x="0" y="28" width="24" height="24" rx="3" fill="#E3BA73"/>
+                    <rect x="28" y="28" width="24" height="24" rx="3" fill="#82ACEF"/>
+                    <rect x="56" y="28" width="24" height="24" rx="3" fill="#464552"/>
+                    <rect x="0" y="56" width="24" height="24" rx="3" fill="#E3BA73"/>
+                    <rect x="28" y="56" width="24" height="24" rx="3" fill="#E3BA73"/>
+                    <rect x="56" y="56" width="24" height="24" rx="3" fill="#464552"/>
+                  </g>
+                  <path d="M114 58 H144 M138 52 L145 58 L138 64" fill="none" stroke="#9E9CA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <g transform="translate(162, 14)">
+                    <rect x="-4" y="-4" width="88" height="88" rx="7" fill="#23222A" stroke="#4D4C5C" stroke-width="1.2"/>
+                    <rect x="0" y="0" width="24" height="24" rx="3" fill="#464552"/>
+                    <rect x="28" y="0" width="24" height="24" rx="3" fill="#E3BA73"/>
+                    <rect x="56" y="0" width="24" height="24" rx="3" fill="#464552"/>
+                    <rect x="0" y="28" width="24" height="24" rx="3" fill="#464552"/>
+                    <rect x="28" y="28" width="24" height="24" rx="3" fill="#E3BA73"/>
+                    <rect x="56" y="28" width="24" height="24" rx="3" fill="#82ACEF"/>
+                    <rect x="0" y="56" width="24" height="24" rx="3" fill="#464552"/>
+                    <rect x="28" y="56" width="24" height="24" rx="3" fill="#82ACEF"/>
+                    <rect x="56" y="56" width="24" height="24" rx="3" fill="#82ACEF"/>
+                  </g>
+                </svg>
+              </div>
+              <p>Infer ARC-style grid transformations (reflections, recoloring, cropping, ray casting, gravity) from demonstrations and predict the exact query grid.</p>
+            </div>
+
+            <!-- Relational Card -->
+            <div class="family-card">
+              <div class="family-label accent-lavender">Relational</div>
+              <div class="family-canvas">
+                <svg viewBox="0 0 260 116" aria-label="Relational matrix completion example">
+                  <g transform="translate(55, 8)">
+                    <!-- 3x3 RAVEN matrix cells -->
+                    <rect x="0" y="0" width="46" height="28" rx="4" fill="#23222A" stroke="#4D4C5C"/>
+                    <circle cx="15" cy="14" r="5" fill="#82ACEF"/>
+                    <polygon points="31,9 36,19 26,19" fill="#E3BA73"/>
+
+                    <rect x="52" y="0" width="46" height="28" rx="4" fill="#23222A" stroke="#4D4C5C"/>
+                    <polygon points="67,9 72,19 62,19" fill="#E3BA73"/>
+                    <circle cx="84" cy="14" r="5" fill="#84D2C0"/>
+
+                    <rect x="104" y="0" width="46" height="28" rx="4" fill="#23222A" stroke="#4D4C5C"/>
+                    <rect x="114" y="9" width="10" height="10" rx="1.5" fill="#82ACEF"/>
+                    <circle cx="136" cy="14" r="5" fill="#E3BA73"/>
+
+                    <rect x="0" y="34" width="46" height="28" rx="4" fill="#23222A" stroke="#4D4C5C"/>
+                    <rect x="10" y="43" width="10" height="10" rx="1.5" fill="#82ACEF"/>
+                    <circle cx="32" cy="48" r="5" fill="#84D2C0"/>
+
+                    <rect x="52" y="34" width="46" height="28" rx="4" fill="#23222A" stroke="#4D4C5C"/>
+                    <circle cx="67" cy="48" r="5" fill="#E3BA73"/>
+                    <rect x="79" y="43" width="10" height="10" rx="1.5" fill="#82ACEF"/>
+
+                    <rect x="104" y="34" width="46" height="28" rx="4" fill="#23222A" stroke="#4D4C5C"/>
+                    <circle cx="119" cy="48" r="5" fill="#84D2C0"/>
+                    <rect x="131" y="43" width="10" height="10" rx="1.5" fill="#E3BA73"/>
+
+                    <rect x="0" y="68" width="46" height="28" rx="4" fill="#23222A" stroke="#4D4C5C"/>
+                    <polygon points="15,77 20,87 10,87" fill="#84D2C0"/>
+                    <rect x="27" y="77" width="10" height="10" rx="1.5" fill="#82ACEF"/>
+
+                    <rect x="52" y="68" width="46" height="28" rx="4" fill="#23222A" stroke="#4D4C5C"/>
+                    <rect x="62" y="77" width="10" height="10" rx="1.5" fill="#E3BA73"/>
+                    <polygon points="84,77 89,87 79,87" fill="#84D2C0"/>
+
+                    <rect x="104" y="68" width="46" height="28" rx="4" fill="#32313C" stroke="#D4B8E8" stroke-dasharray="3 2"/>
+                    <text x="127" y="87" text-anchor="middle" fill="#ECEAF2" font-size="14" font-family="Inter, sans-serif">?</text>
+                  </g>
+                </svg>
+              </div>
+              <p>Complete RAVEN-style 3×3 visual matrices across 7 layout configurations by deducing attribute progressions in shape, count, size, color, and mesh geometry.</p>
+            </div>
+
+            <!-- Geometric Card -->
+            <div class="family-card">
+              <div class="family-label accent-mint">Geometric</div>
+              <div class="family-canvas">
+                <svg viewBox="0 0 260 116" aria-label="Geometric diagram angle deduction example">
+                  <line x1="36" y1="86" x2="226" y2="86" stroke="#84D2C0" stroke-width="2" stroke-linecap="round"/>
+                  <polygon points="62,86 126,18 182,86" fill="rgba(132,210,192,0.06)" stroke="#84D2C0" stroke-width="2" stroke-linejoin="round"/>
+                  <text x="126" y="45" text-anchor="middle" fill="#ECEAF2" font-size="14" font-family="Inter, sans-serif">θ</text>
+                  <text x="86" y="79" text-anchor="middle" fill="#ECEAF2" font-size="12" font-family="JetBrains Mono, monospace">50°</text>
+                  <text x="206" y="79" text-anchor="middle" fill="#ECEAF2" font-size="12" font-family="JetBrains Mono, monospace">130°</text>
+                  <text x="130" y="108" text-anchor="middle" fill="#84D2C0" font-size="13" font-family="JetBrains Mono, monospace">θ = 80°</text>
+                </svg>
+              </div>
+              <p>Derive exact integer quantities from rendered geometry diagrams, bar charts, and coordinate graphs governed by hidden affine rules and trusted metric functions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- METHOD SECTION: CO-EVOLVING LOOP + INTERACTIVE MIRROR VIEWS & REWARD -->
+    <section class="section" id="method">
+      <div class="container">
+        <div class="section-head">
+          <h2>How RuleZero Works</h2>
+          <p>One shared VLM plays three co-evolving roles across 3 rounds (36 GRPO steps), closing the loop with verifiable execution and Modality Mirror Views.</p>
+        </div>
+
+        <!-- 5A. One Model, Three Improving Roles (echoing Frame 02:23) -->
+        <div class="loop-card">
+          <div class="loop-top">
+            <div>
+              <h3>One Model, Three Improving Roles</h3>
+              <span class="subblock-note">3 rounds · 36 GRPO optimization steps · Click any role to inspect</span>
+            </div>
+            <button class="btn-mini" id="toggleArchBtn">View Paper Fig. 3</button>
+          </div>
+
+          <div class="roles-track" role="tablist" aria-label="RuleZero Roles">
+            <button class="role-node active" data-role="proposer" role="tab" aria-selected="true">
+              <div class="role-circle">1</div>
+              <div class="role-name accent-lavender">Proposer</div>
+              <div class="role-sub">Design rules</div>
+              <div class="role-formula mono">ρ ~ πᴾ(· | F, Mₜ)</div>
+            </button>
+
+            <div class="role-arrow" aria-hidden="true">
+              <span class="arrow-line arrow-lavender"></span>
+            </div>
+
+            <button class="role-node" data-role="synthesizer" role="tab" aria-selected="false">
+              <div class="role-circle">2</div>
+              <div class="role-name accent-blue">Synthesizer</div>
+              <div class="role-sub">Execute programs</div>
+              <div class="role-formula mono">p ~ πᴳ(· | ρ)</div>
+            </button>
+
+            <div class="role-arrow" aria-hidden="true">
+              <span class="arrow-line arrow-blue"></span>
+            </div>
+
+            <button class="role-node" data-role="solver" role="tab" aria-selected="false">
+              <div class="role-circle">3</div>
+              <div class="role-name accent-mint">Solver</div>
+              <div class="role-sub">Solve visual tasks</div>
+              <div class="role-formula mono">ŷ ~ πˢ(· | xᵛ)</div>
+            </button>
+          </div>
+
+          <div class="feedback-bar" aria-hidden="true">
+            <div class="feedback-line"></div>
+            <div class="feedback-pill">Shared model π<sub>θ</sub> + Verified task memory M<sub>t</sub></div>
+            <div class="feedback-line"></div>
+          </div>
+
+          <div class="role-detail" id="roleDetail">
+            <!-- Populated dynamically by app.js -->
+          </div>
+
+          <!-- Expandable Architecture Figure (Fig. 3) -->
+          <div class="arch-drawer" id="archDrawer" hidden>
+            <div class="figure-frame-light">
+              <img src="assets/figures/fig3_architecture.png" alt="Figure 3: Full architecture of RuleZero showing Task Families, Proposer, Synthesizer, Modality Mirror Views, Solver, Visual Bridging Reward, and GRPO shared VLM loop." loading="lazy" class="zoomable-img" data-caption="Figure 3 — Architecture of RuleZero. Proposer plans rules, Synthesizer renders tasks & computes verified labels, Modality Mirror Views drive the Visual Bridging Reward, and GRPO updates the shared VLM." />
+            </div>
+            <p class="figure-caption">Figure 3 (Paper). Click the diagram to zoom in full screen.</p>
+          </div>
+        </div>
+
+        <!-- 5B. Interactive Modality Mirror Views + Visual Bridging Reward Playground -->
+        <div class="subblock">
+          <div class="subblock-head">
+            <h3>Interactive Explorer: Modality Mirror Views &amp; Visual Bridging Reward</h3>
+            <span class="subblock-note">Echoing video 1:42 – 2:21 · Click grid cells &amp; drag sliders</span>
+          </div>
+
+          <div class="playground-grid">
+            <!-- Left: Live Synced Modality Mirror Views -->
+            <div class="play-panel">
+              <div class="panel-title-row">
+                <h4>Modality Mirror Views</h4>
+                <button class="btn-mini" id="resetMirrorBtn">Reset Grid</button>
+              </div>
+              <p class="panel-desc">Click any cell in the Image View to cycle its state (<span class="mono">0</span> empty · <span class="mono accent-blue">1</span> blue · <span class="mono accent-gold">2</span> gold). The Text View mirrors the exact same configuration losslessly.</p>
+
+              <div class="mirror-split">
+                <div class="mirror-col">
+                  <div class="mirror-label">Text View <span class="mono muted">xᵗ = (S(s), q)</span></div>
+                  <pre class="matrix-box mono" id="mirrorMatrix"></pre>
+                  <div class="mirror-stat">
+                    <span class="mirror-pct" id="mirrorTextPct">80%</span>
+                    <span class="mirror-stat-label">Text success <span class="mono">aᵗ</span></span>
+                  </div>
+                </div>
+                <div class="mirror-divider" aria-hidden="true"></div>
+                <div class="mirror-col">
+                  <div class="mirror-label accent-blue">Image View <span class="mono muted">xᵛ = (R(s), q)</span></div>
+                  <div class="mirror-grid" id="mirrorGrid" role="group" aria-label="Editable 3x3 mirror grid"></div>
+                  <div class="mirror-stat">
+                    <span class="mirror-pct accent-blue" id="mirrorVisPct">40%</span>
+                    <span class="mirror-stat-label">Visual success <span class="mono">aᵛ</span></span>
+                  </div>
+                </div>
+              </div>
+              <div class="mirror-note">
+                Textual trajectories guide task generation only — they are <strong>excluded</strong> from Solver training so gains reflect genuine visual reasoning.
+              </div>
+            </div>
+
+            <!-- Right: Interactive Visual Bridging Reward Curve -->
+            <div class="play-panel">
+              <div class="panel-title-row">
+                <h4>Visual Bridging Reward</h4>
+                <span class="formula-badge mono">r<sub>VB</sub> = 4aᵛ[aᵗ − aᵛ]<sub>+</sub></span>
+              </div>
+              <p class="panel-desc">Adjust text accuracy <span class="mono">aᵗ</span> and visual accuracy <span class="mono">aᵛ</span> to see how RuleZero targets learnable visual gaps (peaking at <span class="mono accent-mint">aᵛ = aᵗ / 2</span>).</p>
+
+              <div class="reward-svg-wrap" id="rewardCurveWrap">
+                <!-- Interactive SVG rendered by app.js -->
+              </div>
+
+              <div class="slider-group">
+                <label class="slider-row">
+                  <span>Text success <strong class="mono">aᵗ</strong></span>
+                  <input type="range" id="sliderAt" min="0" max="100" value="80" step="5" />
+                  <span class="slider-val mono" id="valAt">0.80</span>
+                </label>
+                <label class="slider-row">
+                  <span>Visual success <strong class="mono accent-blue">aᵛ</strong></span>
+                  <input type="range" id="sliderAv" min="0" max="100" value="40" step="5" />
+                  <span class="slider-val mono accent-blue" id="valAv">0.40</span>
+                </label>
+              </div>
+
+              <div class="reward-readout" id="rewardReadout">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS SECTION -->
+    <section class="section" id="results">
+      <div class="container">
+        <div class="section-head">
+          <h2>Stronger at Every Model Scale</h2>
+          <p>Evaluated across 17 multimodal &amp; coding benchmarks spanning 6 capability domains on Qwen3.5 (4B, 9B, 27B). Each benchmark is averaged over 3 runs using official prompts.</p>
+        </div>
+
+        <!-- 6A. Macro-Average Grouped Bar Chart (styled after Frame 02:51) -->
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <div>
+              <h3>Macro-Average Across Six Domains (%)</h3>
+              <span class="subblock-note">RuleZero achieves the highest macro-average at every tested scale</span>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="sw sw-base"></i>Base</span>
+              <span class="legend-item"><i class="sw sw-visplay"></i>VisPlay</span>
+              <span class="legend-item"><i class="sw sw-mmzero"></i>MMZero</span>
+              <span class="legend-item"><i class="sw sw-rulezero"></i>RuleZero (Ours)</span>
+            </div>
+          </div>
+          <div id="macroBarChart" class="svg-chart-wrap"></div>
+        </div>
+
+        <!-- 6B. OOD Transfer Highlights (styled after Frame 03:11) -->
+        <div class="subblock">
+          <div class="subblock-head">
+            <h3>The Gains Transfer Beyond Generated Puzzles</h3>
+            <span class="subblock-note">Selected Qwen3.5-9B out-of-domain improvements</span>
+          </div>
+          <div class="transfer-grid">
+            <div class="transfer-card">
+              <div class="transfer-domain">Visual Math</div>
+              <div class="transfer-bench accent-lavender">MathVerse</div>
+              <div class="transfer-delta">+6.5</div>
+              <div class="transfer-range mono">27.1 → 33.6</div>
+              <div class="transfer-unit">percentage points</div>
+            </div>
+            <div class="transfer-card">
+              <div class="transfer-domain">Spatial Reasoning</div>
+              <div class="transfer-bench accent-blue">MMSIBench</div>
+              <div class="transfer-delta accent-blue">+6.0</div>
+              <div class="transfer-range mono">30.9 → 36.9</div>
+              <div class="transfer-unit">percentage points</div>
+            </div>
+            <div class="transfer-card">
+              <div class="transfer-domain">Code Generation</div>
+              <div class="transfer-bench accent-mint">LiveCodeBench</div>
+              <div class="transfer-delta accent-mint">+5.7</div>
+              <div class="transfer-range mono">64.7 → 70.4</div>
+              <div class="transfer-unit">percentage points</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6C. Interactive 17-Benchmark Table (Table 1) -->
+        <div class="subblock">
+          <div class="table-controls">
+            <div class="seg-group" id="scaleTabs" role="tablist" aria-label="Model scale">
+              <button class="seg-btn active" data-scale="s9">Qwen3.5 9B</button>
+              <button class="seg-btn" data-scale="s4">Qwen3.5 4B</button>
+              <button class="seg-btn" data-scale="s27">Qwen3.5 27B</button>
+              <button class="seg-btn" data-scale="all">All Scales</button>
+            </div>
+            <div class="filter-pills" id="domainFilters">
+              <button class="pill active" data-domain="all">All (17)</button>
+              <button class="pill" data-domain="Visual Logic Reasoning">Visual Logic</button>
+              <button class="pill" data-domain="Visual Math">Visual Math</button>
+              <button class="pill" data-domain="General Visual Understanding">General Visual</button>
+              <button class="pill" data-domain="Comprehensive Perception">Perception</button>
+              <button class="pill" data-domain="Spatial Intelligence">Spatial</button>
+              <button class="pill" data-domain="Code Generation">Code</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="bench-table" id="benchTable">
+              <!-- Rendered dynamically by app.js -->
+            </table>
+          </div>
+          <p class="table-footnote">Table 1 (Paper). Bold marks the highest score per benchmark at each scale. Qwen3.5-9B improves over Base on all 17/17 benchmarks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- IN-DEPTH ANALYSIS SECTION (Section 5, Tabbed) -->
+    <section class="section" id="analysis">
+      <div class="container">
+        <div class="section-head">
+          <h2>In-Depth Analysis</h2>
+          <p>Why rule-first execution, Modality Mirror Views, and Synthesizer co-evolution are each essential for stable recursive self-improvement.</p>
+        </div>
+
+        <div class="analysis-tabs" id="analysisTabs" role="tablist">
+          <button class="analysis-tab active" data-tab="labels" role="tab" aria-selected="true">Label Reliability</button>
+          <button class="analysis-tab" data-tab="reward" role="tab" aria-selected="false">Reward Ablation</button>
+          <button class="analysis-tab" data-tab="dynamics" role="tab" aria-selected="false">Loop Dynamics</button>
+          <button class="analysis-tab" data-tab="synthesizer" role="tab" aria-selected="false">Synthesizer Evolution</button>
+        </div>
+
+        <!-- TAB 1: Label Reliability (Frames 00:47 & 03:27, Figs. 6 & 7) -->
+        <div class="analysis-panel active" id="panel-labels">
+          <div class="analysis-two-col">
+            <div class="analysis-card">
+              <h3>Agreement Can Still Be Wrong</h3>
+              <p class="panel-desc">A real relational task from Qwen3.5-9B (Fig. 7): 28 of 32 model rollouts vote for Option D, yet only Option E satisfies the executable rule.</p>
+              <div class="vote-demo">
+                <div class="vote-img-box">
+                  <img src="assets/figures/fig7_relational_query.png" alt="Relational visual query from Figure 7" loading="lazy" class="zoomable-img" data-caption="Figure 7 — Relational query where 28/32 majority vote selects Option D, while Rule Execution verifies Option E (only option with 2 mesh segments)." />
+                </div>
+                <div class="vote-bars">
+                  <div class="vote-header">32 model responses</div>
+                  <div class="vote-row">
+                    <span class="vote-opt accent-coral">D</span>
+                    <div class="vote-track"><div class="vote-fill fill-coral" style="width: 87.5%"></div></div>
+                    <span class="vote-cnt accent-coral mono">28</span>
+                  </div>
+                  <div class="vote-row">
+                    <span class="vote-opt accent-mint">E</span>
+                    <div class="vote-track"><div class="vote-fill fill-mint" style="width: 9.4%"></div></div>
+                    <span class="vote-cnt accent-mint mono">3</span>
+                  </div>
+                  <div class="vote-row">
+                    <span class="vote-opt muted">F</span>
+                    <div class="vote-track"><div class="vote-fill fill-muted" style="width: 3.1%"></div></div>
+                    <span class="vote-cnt muted mono">1</span>
+                  </div>
+                  <div class="vote-verdict">
+                    <div class="verdict-title accent-mint">Rule execution → Option E</div>
+                    <p>Shape remains circle · size &amp; shade increase · mesh counts cycle 2, 6, 5. Only E has 2 mesh segments.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="analysis-card">
+              <h3>Label Error: Majority Vote vs. Rule Execution</h3>
+              <p class="panel-desc">On 100 human-checked relational tasks (Qwen3.5-9B, Fig. 6), scaling majority vote from K=1 to K=32 still leaves 59–68% error, versus 3% for rule-first execution.</p>
+              <div id="labelErrorChart" class="svg-chart-wrap"></div>
+              <div class="error-summary-row">
+                <div class="error-kpi">
+                  <span class="kpi-label">Majority Vote (K = 1..32)</span>
+                  <span class="kpi-val accent-coral mono">59 – 68%</span>
+                </div>
+                <div class="error-kpi">
+                  <span class="kpi-label">Rule Execution (Ours)</span>
+                  <span class="kpi-val accent-mint mono">3.0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Visual Bridging Reward Ablation (Frame 03:55, Table 2 & Fig. 8) -->
+        <div class="analysis-panel" id="panel-reward">
+          <div class="analysis-two-col">
+            <div class="analysis-card">
+              <div class="panel-title-row">
+                <h3>The Visual Gap Makes a Difference</h3>
+                <span class="gain-badge mono">+1.3 pts vs VisPlay</span>
+              </div>
+              <p class="panel-desc">Holding all other training settings fixed on Qwen3.5-9B (Table 2), targeting positive modality gaps outperforms difficulty-only rewards across every single domain.</p>
+              <div id="rewardAblationChart" class="svg-chart-wrap"></div>
+            </div>
+
+            <div class="analysis-card">
+              <h3>Per-Domain Breakdown &amp; Landscape</h3>
+              <div class="table-wrap compact">
+                <table class="mini-table" id="rewardAblationTable"></table>
+              </div>
+              <div class="heatmap-toggle-row">
+                <button class="btn-mini" id="toggleHeatmapBtn">Show Analytical Reward Heatmaps (Fig. 8)</button>
+              </div>
+              <div id="heatmapDrawer" class="figure-frame-light" style="margin-top: 14px;" hidden>
+                <img src="assets/figures/fig8_reward_heatmaps.png" alt="Figure 8: Analytical comparison of task-generation reward landscapes" loading="lazy" class="zoomable-img" data-caption="Figure 8 — Analytical comparison of task-generation rewards across (aᵛ, aᵗ). Visual Bridging Reward uniquely peaks at interior learnable points aᵛ = aᵗ/2." />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Iterative Loop Dynamics (Frame 04:08, Fig. 5 & Tables 4–5) -->
+        <div class="analysis-panel" id="panel-dynamics">
+          <div class="analysis-two-col">
+            <div class="analysis-card">
+              <h3>Solver Capability Across Rounds</h3>
+              <p class="panel-desc">Macro-average on Qwen3.5-9B rises monotonically after every round (54.3 → 56.2 → 57.8 → 58.4), taking 16.5 hours total on 32×A100-80GB.</p>
+              <div id="dynamicsLineChart" class="svg-chart-wrap"></div>
+            </div>
+
+            <div class="analysis-card">
+              <h3>Co-Evolving Reliability &amp; Curriculum</h3>
+              <p class="panel-desc">Proposer valid plan rate, Synthesizer valid code rate, verified task memory, and accepted-task difficulty all improve together across the three rounds (Fig. 5 &amp; Tables 4–5).</p>
+              <div class="dynamics-grid" id="dynamicsCards"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Synthesizer Evolution (Frame 04:16, Table 3) -->
+        <div class="analysis-panel" id="panel-synthesizer">
+          <div class="analysis-card">
+            <div class="analysis-two-col">
+              <div>
+                <h3>Co-Evolving the Synthesizer Matters</h3>
+                <p class="panel-desc">Comparing a frozen initial Synthesizer <span class="mono">πᴳ₀</span> against a co-evolving Synthesizer <span class="mono">πᴳₜ</span> on Qwen3.5-9B (Table 3), keeping Proposer and Solver update schedules identical.</p>
+                <ul class="bullet-notes">
+                  <li><strong>Visual Math drops 65.0 → 63.1</strong> when freezing the Synthesizer — static generation falls behind the evolving Solver.</li>
+                  <li><strong>Code Generation drops sharply 73.5 → 70.6</strong> — actively synthesizing executable visual programs directly strengthens general programming ability.</li>
+                </ul>
+              </div>
+              <div id="synthAblationChart" class="svg-chart-wrap"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GENERATED TASK GALLERY (Appendix F, Cases L1–G3) -->
+    <section class="section" id="tasks">
+      <div class="container">
+        <div class="section-head">
+          <h2>Self-Generated Task Gallery</h2>
+          <p>Nine replayed training records autonomously proposed, synthesized, and verified by Qwen3.5-9B during RuleZero training (Appendix F). Click any card to inspect full resolution.</p>
+        </div>
+
+        <div class="filter-pills gallery-filters" id="galleryFilters">
+          <button class="pill active" data-family="all">All Cases (9)</button>
+          <button class="pill" data-family="logical">Logical (L1–L3)</button>
+          <button class="pill" data-family="relational">Relational (R1–R3)</button>
+          <button class="pill" data-family="geometric">Geometric (G1–G3)</button>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+          <!-- Populated dynamically from data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- BIBTEX SECTION -->
+    <section class="section section-bibtex" id="bibtex">
+      <div class="container">
+        <div class="bibtex-card">
+          <div class="bibtex-head">
+            <div>
+              <h2>BibTeX</h2>
+              <p>If you find RuleZero useful in your research, please consider citing our paper.</p>
+            </div>
+            <button class="btn btn-primary btn-copy" id="copyBibtexBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="copyBibtexText">Copy BibTeX</span>
+            </button>
+          </div>
+          <pre class="bibtex-code mono" id="bibtexCode">@article{zhang2026rulezero,
+  title     = {RuleZero: Rule-First Self-Play for Visual Reasoning},
+  author    = {Zhang, Yuan and Pan, Junwen and Zhang, Qizhe and Huang, Tao and Xu, Jinchang and Cheng, Kuan and Liu, Chang and Zhang, Shanghang},
+  journal   = {arXiv preprint arXiv:XXXX.XXXXX},
+  year      = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="accent-lavender">RuleZero</span>
+        <span class="footer-sep">·</span>
+        <span>Rule-First Self-Play for Visual Reasoning</span>
+      </div>
+      <div class="footer-right">
+        <span>Peking University · Tianjin University · SJTU · CAS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal for Figures & Case Studies -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Image viewer">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Subtle Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

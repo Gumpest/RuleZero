@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <rect width="1280" height="720" fill="#212026"/>
+  <!-- Title block matching RuleZero.mp4 frame 00:00 -->
+  <text x="116" y="290" fill="#D6BCE9" font-family="-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', sans-serif" font-size="88" font-weight="400" letter-spacing="-1.5">RuleZero</text>
+  <text x="118" y="362" fill="#ECEAF2" font-family="-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', sans-serif" font-size="38" font-weight="300" letter-spacing="-0.2">Rule-First Self-Play</text>
+  <text x="118" y="416" fill="#ECEAF2" font-family="-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', sans-serif" font-size="38" font-weight="300" letter-spacing="-0.2">for Visual Reasoning</text>
+
+  <!-- 3x3 iconic grid on the right -->
+  <g transform="translate(888, 240)">
+    <rect x="-12" y="-12" width="244" height="244" rx="14" fill="#2A2932" stroke="#4D4C5C" stroke-width="2"/>
+    <!-- Row 0: empty, blue, empty -->
+    <rect x="0"   y="0"   width="68" height="68" rx="7" fill="#464552" stroke="#2D2C36" stroke-width="2"/>
+    <rect x="76"  y="0"   width="68" height="68" rx="7" fill="#82ACEF" stroke="#2D2C36" stroke-width="2"/>
+    <rect x="152" y="0"   width="68" height="68" rx="7" fill="#464552" stroke="#2D2C36" stroke-width="2"/>
+    <!-- Row 1: gold, blue, empty -->
+    <rect x="0"   y="76"  width="68" height="68" rx="7" fill="#E3BA73" stroke="#2D2C36" stroke-width="2"/>
+    <rect x="76"  y="76"  width="68" height="68" rx="7" fill="#82ACEF" stroke="#2D2C36" stroke-width="2"/>
+    <rect x="152" y="76"  width="68" height="68" rx="7" fill="#464552" stroke="#2D2C36" stroke-width="2"/>
+    <!-- Row 2: gold, gold, empty -->
+    <rect x="0"   y="152" width="68" height="68" rx="7" fill="#E3BA73" stroke="#2D2C36" stroke-width="2"/>
+    <rect x="76"  y="152" width="68" height="68" rx="7" fill="#E3BA73" stroke="#2D2C36" stroke-width="2"/>
+    <rect x="152" y="152" width="68" height="68" rx="7" fill="#464552" stroke="#2D2C36" stroke-width="2"/>
+  </g>
+
+  <!-- Subtle play badge cue -->
+  <g transform="translate(640, 580)" opacity="0.72">
+    <rect x="-112" y="-22" width="224" height="44" rx="22" fill="#2A2932" stroke="#4D4C5C" stroke-width="1.2"/>
+    <polygon points="-82,-8 -82,8 -68,0" fill="#D6BCE9"/>
+    <text x="-54" y="6" fill="#ECEAF2" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="16" font-weight="400">Watch 4:50 Overview</text>
+  </g>
+</svg>
