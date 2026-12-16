@@ -4,35 +4,35 @@
    ========================================================================== */
 
 :root {
-  /* Core Surfaces (exact palette from RuleZero.mp4) */
-  --bg: #212026;
-  --bg-deep: #1b1a20;
-  --bg-card: #292831;
-  --bg-card-hover: #2f2e39;
-  --bg-subtle: #33323e;
-  --cell-empty: #464552;
+  /* Core Surfaces (higher-contrast dark slate tuned from RuleZero.mp4) */
+  --bg: #17161c;
+  --bg-deep: #111015;
+  --bg-card: #22212b;
+  --bg-card-hover: #2a2936;
+  --bg-subtle: #2f2e3d;
+  --cell-empty: #474658;
 
   /* Borders */
-  --border: #383744;
-  --border-strong: #4e4d5e;
+  --border: #3f3e50;
+  --border-strong: #5d5b73;
 
-  /* Text */
-  --text: #eceaf2;
-  --text-secondary: #c2c0ce;
-  --text-muted: #9896a4;
-  --text-dim: #6f6d7b;
+  /* Text (WCAG AA/AAA crisp hierarchy) */
+  --text: #f7f6fb;
+  --text-secondary: #dad8e6;
+  --text-muted: #b5b2c5;
+  --text-dim: #908da3;
 
-  /* Accents (exact palette from RuleZero.mp4) */
-  --lavender: #d6bce9;
-  --lavender-soft: rgba(214, 188, 233, 0.14);
-  --blue: #82acef;
-  --blue-soft: rgba(130, 172, 239, 0.14);
-  --mint: #84d2c0;
-  --mint-soft: rgba(132, 210, 192, 0.14);
-  --gold: #e3ba73;
-  --gold-soft: rgba(227, 186, 115, 0.15);
-  --coral: #e48d82;
-  --coral-soft: rgba(228, 141, 130, 0.14);
+  /* Accents (luminous RuleZero.mp4 palette) */
+  --lavender: #e0c6f5;
+  --lavender-soft: rgba(224, 198, 245, 0.16);
+  --blue: #8fb9ff;
+  --blue-soft: rgba(143, 185, 255, 0.16);
+  --mint: #8ce6d2;
+  --mint-soft: rgba(140, 230, 210, 0.16);
+  --gold: #f0c87a;
+  --gold-soft: rgba(240, 200, 122, 0.18);
+  --coral: #f2978c;
+  --coral-soft: rgba(242, 151, 140, 0.16);
 
   /* Typography */
   --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -109,10 +109,10 @@ a {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(33, 32, 38, 0.84);
+  background: rgba(23, 22, 28, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(56, 55, 68, 0.7);
+  border-bottom: 1px solid var(--border);
 }
 
 .nav-inner {
@@ -334,7 +334,7 @@ a {
 
 .btn-ghost {
   background: var(--bg-card);
-  border-color: var(--border);
+  border-color: var(--border-strong);
   color: var(--text);
 }
 
@@ -502,7 +502,7 @@ a {
    ========================================================================== */
 .section {
   padding: 72px 0;
-  border-top: 1px solid rgba(56, 55, 68, 0.55);
+  border-top: 1px solid var(--border);
 }
 
 .section-head {
@@ -1268,10 +1268,10 @@ a {
   border-radius: 3px;
   display: inline-block;
 }
-.sw-base     { background: #6b6978; }
-.sw-visplay  { background: #b49bd6; }
-.sw-mmzero   { background: #7ea8e8; }
-.sw-rulezero { background: #84d2c0; }
+.sw-base     { background: #858298; }
+.sw-visplay  { background: #c6a8ec; }
+.sw-mmzero   { background: #8fb9ff; }
+.sw-rulezero { background: #8ce6d2; }
 
 .svg-chart-wrap {
   width: 100%;
@@ -1423,10 +1423,10 @@ a {
 
 .bench-table thead th,
 .mini-table thead th {
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: #24232c;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: #1c1b24;
 }
 
 .bench-table tr.domain-sep td {
