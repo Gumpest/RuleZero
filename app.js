@@ -319,46 +319,46 @@
       <svg viewBox="0 0 ${W} ${H}" width="100%" aria-label="Visual Bridging Reward curve">
         <defs>
           <linearGradient id="vbFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#6E42AD" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="#6E42AD" stop-opacity="0.0"/>
+            <stop offset="0%" stop-color="#BE6AEF" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#BE6AEF" stop-opacity="0.0"/>
           </linearGradient>
         </defs>
         <!-- Grid lines -->
         ${[0, 0.5, 1.0]
           .map(
             (tick) => `
-          <line x1="${padL}" y1="${yOf(tick)}" x2="${W - padR}" y2="${yOf(tick)}" stroke="#DCE1EC" stroke-width="1"/>
-          <text x="${padL - 8}" y="${yOf(tick) + 4}" text-anchor="end" fill="#616980" font-size="11" font-family="JetBrains Mono, monospace">${tick.toFixed(1)}</text>
+          <line x1="${padL}" y1="${yOf(tick)}" x2="${W - padR}" y2="${yOf(tick)}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <text x="${padL - 8}" y="${yOf(tick) + 4}" text-anchor="end" fill="#A9B3C8" font-size="11" font-family="JetBrains Mono, monospace">${tick.toFixed(1)}</text>
         `
           )
           .join("")}
         ${[0, 0.2, 0.4, 0.6, 0.8, 1.0]
           .map(
             (tick) => `
-          <text x="${xOf(tick)}" y="${H - 14}" text-anchor="middle" fill="#616980" font-size="11" font-family="JetBrains Mono, monospace">${tick.toFixed(1)}</text>
+          <text x="${xOf(tick)}" y="${H - 14}" text-anchor="middle" fill="#A9B3C8" font-size="11" font-family="JetBrains Mono, monospace">${tick.toFixed(1)}</text>
         `
           )
           .join("")}
-        <text x="${padL + pw / 2}" y="${H - 1}" text-anchor="middle" fill="#7F879E" font-size="10.5" font-family="Inter, sans-serif">Visual success aᵛ</text>
-        <text x="${padL}" y="12" fill="#616980" font-size="10.5" font-family="Inter, sans-serif">Reward r_VB</text>
+        <text x="${padL + pw / 2}" y="${H - 1}" text-anchor="middle" fill="#8A95AE" font-size="10.5" font-family="Inter, sans-serif">Visual success aᵛ</text>
+        <text x="${padL}" y="12" fill="#A9B3C8" font-size="10.5" font-family="Inter, sans-serif">Reward r_VB</text>
 
         <!-- Shaded area + parabola -->
         <path d="${fillPath}" fill="url(#vbFill)"/>
-        <path d="${curvePath}" fill="none" stroke="#6E42AD" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="${curvePath}" fill="none" stroke="#BE6AEF" stroke-width="2.6" stroke-linecap="round"/>
 
         <!-- Peak marker -->
         ${
           at > 0.04
             ? `
-          <line x1="${pkX}" y1="${pkY}" x2="${pkX}" y2="${yOf(0)}" stroke="#13846C" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7"/>
-          <text x="${pkX}" y="${Math.max(pkY - 9, 14)}" text-anchor="middle" fill="#13846C" font-size="10.5" font-family="Inter, sans-serif">Peak aᵛ = ${peakAv.toFixed(2)}</text>
+          <line x1="${pkX}" y1="${pkY}" x2="${pkX}" y2="${yOf(0)}" stroke="#5DE4B8" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7"/>
+          <text x="${pkX}" y="${Math.max(pkY - 9, 14)}" text-anchor="middle" fill="#5DE4B8" font-size="10.5" font-family="Inter, sans-serif">Peak aᵛ = ${peakAv.toFixed(2)}</text>
         `
             : ""
         }
 
         <!-- Current point -->
         <line x1="${curX}" y1="${curY}" x2="${curX}" y2="${yOf(0)}" stroke="#82ACEF" stroke-width="1" opacity="0.45"/>
-        <circle cx="${curX}" cy="${curY}" r="6" fill="#13846C" stroke="#FFFFFF" stroke-width="2"/>
+        <circle cx="${curX}" cy="${curY}" r="6" fill="#5DE4B8" stroke="#05070D" stroke-width="2"/>
       </svg>
     `;
 
@@ -408,10 +408,10 @@
     const yOf = (val) => padT + ((yMax - val) / (yMax - yMin)) * ph;
 
     const methods = [
-      { key: "base", color: "#8C94A8" },
-      { key: "visplay", color: "#8F68C9" },
-      { key: "mmzero", color: "#4B82E6" },
-      { key: "rulezero", color: "#13846C" }
+      { key: "base", color: "#5A6580" },
+      { key: "visplay", color: "#BE6AEF" },
+      { key: "mmzero", color: "#58D8FB" },
+      { key: "rulezero", color: "#5DE4B8" }
     ];
 
     const groups = DATA.macroAverage;
@@ -425,8 +425,8 @@
     // Horizontal grid lines
     for (let tick = 48; tick <= 64; tick += 4) {
       const y = yOf(tick);
-      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#DCE1EC" stroke-width="1"/>`;
-      svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="#616980" font-size="11.5" font-family="JetBrains Mono, monospace">${tick}</text>`;
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`;
+      svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="#A9B3C8" font-size="11.5" font-family="JetBrains Mono, monospace">${tick}</text>`;
     }
 
     groups.forEach((g, gi) => {
@@ -434,7 +434,7 @@
       const startX = cx - clusterW / 2;
 
       // Gain callout above cluster
-      svg += `<text x="${cx}" y="20" text-anchor="middle" fill="#13846C" font-size="13.5" font-weight="500" font-family="JetBrains Mono, monospace">${g.gain} pts</text>`;
+      svg += `<text x="${cx}" y="20" text-anchor="middle" fill="#5DE4B8" font-size="13.5" font-weight="500" font-family="JetBrains Mono, monospace">${g.gain} pts</text>`;
 
       methods.forEach((m, mi) => {
         const val = g[m.key];
@@ -446,7 +446,7 @@
         svg += `<text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" fill="${isRZ ? "#84D2C0" : "#C2C0CE"}" font-size="11" font-weight="${isRZ ? 600 : 400}" font-family="JetBrains Mono, monospace">${val.toFixed(1)}</text>`;
       });
 
-      svg += `<text x="${cx}" y="${H - 16}" text-anchor="middle" fill="#141724" font-size="13" font-weight="500" font-family="Inter, sans-serif">${g.scale}</text>`;
+      svg += `<text x="${cx}" y="${H - 16}" text-anchor="middle" fill="#EEF2FB" font-size="13" font-weight="500" font-family="Inter, sans-serif">${g.scale}</text>`;
     });
 
     svg += `</svg>`;
@@ -475,14 +475,14 @@
         <thead>
           <tr>
             <th rowspan="2">Benchmark</th>
-            <th colspan="4" style="text-align:center; border-left:1px solid #DCE1EC;">Qwen3.5 4B</th>
-            <th colspan="4" style="text-align:center; border-left:1px solid #DCE1EC;">Qwen3.5 9B</th>
-            <th colspan="4" style="text-align:center; border-left:1px solid #DCE1EC;">Qwen3.5 27B</th>
+            <th colspan="4" style="text-align:center; border-left:1px solid rgba(255,255,255,0.1);">Qwen3.5 4B</th>
+            <th colspan="4" style="text-align:center; border-left:1px solid rgba(255,255,255,0.1);">Qwen3.5 9B</th>
+            <th colspan="4" style="text-align:center; border-left:1px solid rgba(255,255,255,0.1);">Qwen3.5 27B</th>
           </tr>
           <tr>
-            <th style="border-left:1px solid #DCE1EC;">Base</th><th>VisPlay</th><th>MMZero</th><th class="accent-mint">RuleZero</th>
-            <th style="border-left:1px solid #DCE1EC;">Base</th><th>VisPlay</th><th>MMZero</th><th class="accent-mint">RuleZero</th>
-            <th style="border-left:1px solid #DCE1EC;">Base</th><th>VisPlay</th><th>MMZero</th><th class="accent-mint">RuleZero</th>
+            <th style="border-left:1px solid rgba(255,255,255,0.1);">Base</th><th>VisPlay</th><th>MMZero</th><th class="accent-mint">RuleZero</th>
+            <th style="border-left:1px solid rgba(255,255,255,0.1);">Base</th><th>VisPlay</th><th>MMZero</th><th class="accent-mint">RuleZero</th>
+            <th style="border-left:1px solid rgba(255,255,255,0.1);">Base</th><th>VisPlay</th><th>MMZero</th><th class="accent-mint">RuleZero</th>
           </tr>
         </thead>
         <tbody>
@@ -632,27 +632,27 @@
     let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" aria-label="Label error comparison">`;
     [0, 20, 40, 60, 80].forEach((t) => {
       const y = yOf(t);
-      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#DCE1EC" stroke-width="1"/>`;
-      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#616980" font-size="11" font-family="JetBrains Mono, monospace">${t}%</text>`;
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`;
+      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#A9B3C8" font-size="11" font-family="JetBrains Mono, monospace">${t}%</text>`;
     });
 
     // Majority Vote line
     const mvPath = mv.map((v, i) => `${i === 0 ? "M" : "L"}${xOf(i)},${yOf(v)}`).join(" ");
-    svg += `<path d="${mvPath}" fill="none" stroke="#CB4A3D" stroke-width="2.5"/>`;
+    svg += `<path d="${mvPath}" fill="none" stroke="#FF7E72" stroke-width="2.5"/>`;
 
     // Rule Execution flat line at 3%
-    svg += `<line x1="${xOf(0)}" y1="${yOf(re)}" x2="${xOf(ks.length - 1)}" y2="${yOf(re)}" stroke="#13846C" stroke-width="2.5"/>`;
-    svg += `<text x="${xOf(ks.length - 1) - 6}" y="${yOf(re) - 8}" text-anchor="end" fill="#13846C" font-size="11" font-family="JetBrains Mono, monospace">Rule Execution: 3.0%</text>`;
+    svg += `<line x1="${xOf(0)}" y1="${yOf(re)}" x2="${xOf(ks.length - 1)}" y2="${yOf(re)}" stroke="#5DE4B8" stroke-width="2.5"/>`;
+    svg += `<text x="${xOf(ks.length - 1) - 6}" y="${yOf(re) - 8}" text-anchor="end" fill="#5DE4B8" font-size="11" font-family="JetBrains Mono, monospace">Rule Execution: 3.0%</text>`;
 
     ks.forEach((k, i) => {
       const x = xOf(i);
       const y = yOf(mv[i]);
-      svg += `<circle cx="${x}" cy="${y}" r="4.2" fill="#CB4A3D" stroke="#FFFFFF" stroke-width="1.5"/>`;
-      svg += `<text x="${x}" y="${y - 9}" text-anchor="middle" fill="#CB4A3D" font-size="10.5" font-family="JetBrains Mono, monospace">${mv[i].toFixed(0)}</text>`;
-      svg += `<text x="${x}" y="${H - 15}" text-anchor="middle" fill="#616980" font-size="11" font-family="JetBrains Mono, monospace">${k}</text>`;
+      svg += `<circle cx="${x}" cy="${y}" r="4.2" fill="#FF7E72" stroke="#05070D" stroke-width="1.5"/>`;
+      svg += `<text x="${x}" y="${y - 9}" text-anchor="middle" fill="#FF7E72" font-size="10.5" font-family="JetBrains Mono, monospace">${mv[i].toFixed(0)}</text>`;
+      svg += `<text x="${x}" y="${H - 15}" text-anchor="middle" fill="#A9B3C8" font-size="11" font-family="JetBrains Mono, monospace">${k}</text>`;
     });
 
-    svg += `<text x="${padL + pw / 2}" y="${H - 1}" text-anchor="middle" fill="#7F879E" font-size="10.5" font-family="Inter, sans-serif">Sampled answers (K)</text>`;
+    svg += `<text x="${padL + pw / 2}" y="${H - 1}" text-anchor="middle" fill="#8A95AE" font-size="10.5" font-family="Inter, sans-serif">Sampled answers (K)</text>`;
     svg += `</svg>`;
     el.innerHTML = svg;
   }
@@ -665,7 +665,7 @@
 
     if (chartEl) {
       const items = DATA.rewardAblation.slice(1); // Difficulty only, Intermediate, Visual Bridging
-      const colors = ["#8C94A8", "#8F68C9", "#13846C"];
+      const colors = ["#5A6580", "#BE6AEF", "#5DE4B8"];
       const W = 460, H = 230;
       const padL = 40, padR = 20, padT = 24, padB = 46;
       const pw = W - padL - padR;
@@ -676,8 +676,8 @@
       let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" aria-label="Reward ablation overall score">`;
       [54, 56, 58, 60].forEach((t) => {
         const y = yOf(t);
-        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#DCE1EC" stroke-width="1"/>`;
-        svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#616980" font-size="11" font-family="JetBrains Mono, monospace">${t}</text>`;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`;
+        svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#A9B3C8" font-size="11" font-family="JetBrains Mono, monospace">${t}</text>`;
       });
 
       const slotW = pw / items.length;
@@ -688,7 +688,7 @@
         const h = yOf(yMin) - y;
         svg += `<rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${colors[idx]}"/>`;
         svg += `<text x="${cx}" y="${y - 9}" text-anchor="middle" fill="${idx === 2 ? "#84D2C0" : "#ECEAF2"}" font-size="13" font-weight="500" font-family="JetBrains Mono, monospace">${it.overall.toFixed(1)}</text>`;
-        svg += `<text x="${cx}" y="${H - 18}" text-anchor="middle" fill="#3B4256" font-size="11.5" font-family="Inter, sans-serif">${it.name.replace(" (Ours)", "")}</text>`;
+        svg += `<text x="${cx}" y="${H - 18}" text-anchor="middle" fill="#C8D2E5" font-size="11.5" font-family="Inter, sans-serif">${it.name.replace(" (Ours)", "")}</text>`;
       });
 
       svg += `</svg>`;
@@ -758,18 +758,18 @@
       let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" aria-label="Solver performance across training rounds">`;
       [54, 56, 58, 60].forEach((t) => {
         const y = yOf(t);
-        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#DCE1EC" stroke-width="1"/>`;
-        svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#616980" font-size="11" font-family="JetBrains Mono, monospace">${t}</text>`;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`;
+        svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#A9B3C8" font-size="11" font-family="JetBrains Mono, monospace">${t}</text>`;
       });
 
       const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(i)},${yOf(p.score)}`).join(" ");
-      svg += `<path d="${d}" fill="none" stroke="#13846C" stroke-width="2.8" stroke-linecap="round"/>`;
+      svg += `<path d="${d}" fill="none" stroke="#5DE4B8" stroke-width="2.8" stroke-linecap="round"/>`;
 
       pts.forEach((p, i) => {
         const x = xOf(i), y = yOf(p.score);
-        svg += `<circle cx="${x}" cy="${y}" r="5" fill="#13846C" stroke="#FFFFFF" stroke-width="2"/>`;
-        svg += `<text x="${x}" y="${y - 11}" text-anchor="middle" fill="#141724" font-size="12" font-weight="500" font-family="JetBrains Mono, monospace">${p.score.toFixed(1)}</text>`;
-        svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="#616980" font-size="11.5" font-family="Inter, sans-serif">${p.label}</text>`;
+        svg += `<circle cx="${x}" cy="${y}" r="5" fill="#5DE4B8" stroke="#05070D" stroke-width="2"/>`;
+        svg += `<text x="${x}" y="${y - 11}" text-anchor="middle" fill="#EEF2FB" font-size="12" font-weight="500" font-family="JetBrains Mono, monospace">${p.score.toFixed(1)}</text>`;
+        svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="#A9B3C8" font-size="11.5" font-family="Inter, sans-serif">${p.label}</text>`;
       });
       svg += `</svg>`;
       lineEl.innerHTML = svg;
@@ -813,21 +813,21 @@
       { label: "Visual Math", vals: [61.0, 63.1, 65.0] },
       { label: "Code Generation", vals: [69.7, 70.6, 73.5] }
     ];
-    const colors = ["#8C94A8", "#8F68C9", "#13846C"];
+    const colors = ["#5A6580", "#BE6AEF", "#5DE4B8"];
     const names = ["Base", "Frozen πᴳ₀", "Co-evolved (Ours)"];
 
     let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" aria-label="Synthesizer evolution ablation">`;
     [60, 65, 70, 75].forEach((t) => {
       const y = yOf(t);
-      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#DCE1EC" stroke-width="1"/>`;
-      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#616980" font-size="11" font-family="JetBrains Mono, monospace">${t}</text>`;
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`;
+      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#A9B3C8" font-size="11" font-family="JetBrains Mono, monospace">${t}</text>`;
     });
 
     // Mini legend top-right
     names.forEach((n, idx) => {
       const lx = padL + idx * 124;
       svg += `<rect x="${lx}" y="4" width="9" height="9" rx="2" fill="${colors[idx]}"/>`;
-      svg += `<text x="${lx + 14}" y="12.5" fill="#3B4256" font-size="10.5" font-family="Inter, sans-serif">${n}</text>`;
+      svg += `<text x="${lx + 14}" y="12.5" fill="#C8D2E5" font-size="10.5" font-family="Inter, sans-serif">${n}</text>`;
     });
 
     const gW = pw / groups.length;
@@ -845,7 +845,7 @@
         svg += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${colors[vi]}"/>`;
         svg += `<text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" fill="${vi === 2 ? "#84D2C0" : "#ECEAF2"}" font-size="11.5" font-family="JetBrains Mono, monospace">${v.toFixed(1)}</text>`;
       });
-      svg += `<text x="${cx}" y="${H - 14}" text-anchor="middle" fill="#141724" font-size="12.5" font-weight="500" font-family="Inter, sans-serif">${g.label}</text>`;
+      svg += `<text x="${cx}" y="${H - 14}" text-anchor="middle" fill="#EEF2FB" font-size="12.5" font-weight="500" font-family="Inter, sans-serif">${g.label}</text>`;
     });
 
     svg += `</svg>`;
@@ -946,6 +946,34 @@
       } catch {
         showToast("Select and copy the BibTeX text manually.");
       }
+    });
+  }
+  // ---------- 10. Scroll-Spy for Top Nav & Right Progress Rail ----------
+  const spyIds = ["video", "overview", "method", "results", "analysis", "tasks", "bibtex"];
+  const navMap = new Map();
+  const railMap = new Map();
+  spyIds.forEach((id) => {
+    const na = document.querySelector(`.nav-links a[href="#${id}"]`);
+    const ra = document.querySelector(`.rail a[href="#${id}"]`);
+    if (na) navMap.set(id, na);
+    if (ra) railMap.set(id, ra);
+  });
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          navMap.forEach((el, k) => el.classList.toggle("active", k === id));
+          railMap.forEach((el, k) => el.classList.toggle("active", k === id));
+        });
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+    );
+    spyIds.forEach((id) => {
+      const sec = document.getElementById(id);
+      if (sec) io.observe(sec);
     });
   }
 })();

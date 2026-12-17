@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Sticky Minimal Navigation -->
@@ -49,6 +49,17 @@
       <a href="#bibtex">BibTeX</a>
     </div>
   </header>
+
+  <!-- Right-Edge Section Progress Rail -->
+  <aside class="rail" aria-label="Section progress">
+    <a href="#video" data-label="Video" class="active"></a>
+    <a href="#overview" data-label="Overview"></a>
+    <a href="#method" data-label="Method"></a>
+    <a href="#results" data-label="Results"></a>
+    <a href="#analysis" data-label="Analysis"></a>
+    <a href="#tasks" data-label="Tasks"></a>
+    <a href="#bibtex" data-label="BibTeX"></a>
+  </aside>
 
   <main>
     <!-- HERO SECTION (directly echoing Frame 00:00 of RuleZero.mp4) -->
@@ -148,9 +159,10 @@
     </section>
 
     <!-- EMBEDDED VIDEO SECTION -->
-    <section class="section" id="video">
+    <section class="section section-alt" id="video">
       <div class="container">
         <div class="section-head">
+          <span class="sec-eyebrow">01 · Video Overview</span>
           <h2>Video Overview</h2>
           <p>A 4-minute visual walkthrough of RuleZero — from rule-first synthesis and Modality Mirror Views to benchmark generalization.</p>
         </div>
@@ -192,6 +204,7 @@
     <section class="section" id="overview">
       <div class="container">
         <div class="section-head">
+          <span class="sec-eyebrow">02 · Overview</span>
           <h2>Create the Task, Know the Answer</h2>
           <p>Existing multimodal self-play methods are bottlenecked by external image collections and noisy majority-voted pseudo-labels. RuleZero flips the script: start with an executable rule.</p>
         </div>
@@ -296,29 +309,29 @@
               <div class="family-canvas">
                 <svg viewBox="0 0 260 116" aria-label="Logical grid transformation example">
                   <g transform="translate(14, 14)">
-                    <rect x="-4" y="-4" width="88" height="88" rx="7" fill="#FFFFFF" stroke="#BCC4D6" stroke-width="1.2"/>
-                    <rect x="0" y="0" width="24" height="24" rx="3" fill="#E1E5F0"/>
-                    <rect x="28" y="0" width="24" height="24" rx="3" fill="#4B82E6"/>
-                    <rect x="56" y="0" width="24" height="24" rx="3" fill="#E1E5F0"/>
-                    <rect x="0" y="28" width="24" height="24" rx="3" fill="#E5A93C"/>
-                    <rect x="28" y="28" width="24" height="24" rx="3" fill="#4B82E6"/>
-                    <rect x="56" y="28" width="24" height="24" rx="3" fill="#E1E5F0"/>
-                    <rect x="0" y="56" width="24" height="24" rx="3" fill="#E5A93C"/>
-                    <rect x="28" y="56" width="24" height="24" rx="3" fill="#E5A93C"/>
-                    <rect x="56" y="56" width="24" height="24" rx="3" fill="#E1E5F0"/>
+                    <rect x="-4" y="-4" width="88" height="88" rx="7" fill="#0B101D" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+                    <rect x="0" y="0" width="24" height="24" rx="3" fill="#1C2436"/>
+                    <rect x="28" y="0" width="24" height="24" rx="3" fill="#58D8FB"/>
+                    <rect x="56" y="0" width="24" height="24" rx="3" fill="#1C2436"/>
+                    <rect x="0" y="28" width="24" height="24" rx="3" fill="#F2C464"/>
+                    <rect x="28" y="28" width="24" height="24" rx="3" fill="#58D8FB"/>
+                    <rect x="56" y="28" width="24" height="24" rx="3" fill="#1C2436"/>
+                    <rect x="0" y="56" width="24" height="24" rx="3" fill="#F2C464"/>
+                    <rect x="28" y="56" width="24" height="24" rx="3" fill="#F2C464"/>
+                    <rect x="56" y="56" width="24" height="24" rx="3" fill="#1C2436"/>
                   </g>
                   <path d="M114 58 H144 M138 52 L145 58 L138 64" fill="none" stroke="#9E9CA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                   <g transform="translate(162, 14)">
-                    <rect x="-4" y="-4" width="88" height="88" rx="7" fill="#FFFFFF" stroke="#BCC4D6" stroke-width="1.2"/>
-                    <rect x="0" y="0" width="24" height="24" rx="3" fill="#E1E5F0"/>
-                    <rect x="28" y="0" width="24" height="24" rx="3" fill="#E5A93C"/>
-                    <rect x="56" y="0" width="24" height="24" rx="3" fill="#E1E5F0"/>
-                    <rect x="0" y="28" width="24" height="24" rx="3" fill="#E1E5F0"/>
-                    <rect x="28" y="28" width="24" height="24" rx="3" fill="#E5A93C"/>
-                    <rect x="56" y="28" width="24" height="24" rx="3" fill="#4B82E6"/>
-                    <rect x="0" y="56" width="24" height="24" rx="3" fill="#E1E5F0"/>
-                    <rect x="28" y="56" width="24" height="24" rx="3" fill="#4B82E6"/>
-                    <rect x="56" y="56" width="24" height="24" rx="3" fill="#4B82E6"/>
+                    <rect x="-4" y="-4" width="88" height="88" rx="7" fill="#0B101D" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+                    <rect x="0" y="0" width="24" height="24" rx="3" fill="#1C2436"/>
+                    <rect x="28" y="0" width="24" height="24" rx="3" fill="#F2C464"/>
+                    <rect x="56" y="0" width="24" height="24" rx="3" fill="#1C2436"/>
+                    <rect x="0" y="28" width="24" height="24" rx="3" fill="#1C2436"/>
+                    <rect x="28" y="28" width="24" height="24" rx="3" fill="#F2C464"/>
+                    <rect x="56" y="28" width="24" height="24" rx="3" fill="#58D8FB"/>
+                    <rect x="0" y="56" width="24" height="24" rx="3" fill="#1C2436"/>
+                    <rect x="28" y="56" width="24" height="24" rx="3" fill="#58D8FB"/>
+                    <rect x="56" y="56" width="24" height="24" rx="3" fill="#58D8FB"/>
                   </g>
                 </svg>
               </div>
@@ -332,40 +345,40 @@
                 <svg viewBox="0 0 260 116" aria-label="Relational matrix completion example">
                   <g transform="translate(55, 8)">
                     <!-- 3x3 RAVEN matrix cells -->
-                    <rect x="0" y="0" width="46" height="28" rx="4" fill="#FFFFFF" stroke="#BCC4D6"/>
-                    <circle cx="15" cy="14" r="5" fill="#4B82E6"/>
-                    <polygon points="31,9 36,19 26,19" fill="#E5A93C"/>
+                    <rect x="0" y="0" width="46" height="28" rx="4" fill="#0B101D" stroke="rgba(255,255,255,0.18)"/>
+                    <circle cx="15" cy="14" r="5" fill="#58D8FB"/>
+                    <polygon points="31,9 36,19 26,19" fill="#F2C464"/>
 
-                    <rect x="52" y="0" width="46" height="28" rx="4" fill="#FFFFFF" stroke="#BCC4D6"/>
-                    <polygon points="67,9 72,19 62,19" fill="#E5A93C"/>
-                    <circle cx="84" cy="14" r="5" fill="#13846C"/>
+                    <rect x="52" y="0" width="46" height="28" rx="4" fill="#0B101D" stroke="rgba(255,255,255,0.18)"/>
+                    <polygon points="67,9 72,19 62,19" fill="#F2C464"/>
+                    <circle cx="84" cy="14" r="5" fill="#5DE4B8"/>
 
-                    <rect x="104" y="0" width="46" height="28" rx="4" fill="#FFFFFF" stroke="#BCC4D6"/>
-                    <rect x="114" y="9" width="10" height="10" rx="1.5" fill="#4B82E6"/>
-                    <circle cx="136" cy="14" r="5" fill="#E5A93C"/>
+                    <rect x="104" y="0" width="46" height="28" rx="4" fill="#0B101D" stroke="rgba(255,255,255,0.18)"/>
+                    <rect x="114" y="9" width="10" height="10" rx="1.5" fill="#58D8FB"/>
+                    <circle cx="136" cy="14" r="5" fill="#F2C464"/>
 
-                    <rect x="0" y="34" width="46" height="28" rx="4" fill="#FFFFFF" stroke="#BCC4D6"/>
-                    <rect x="10" y="43" width="10" height="10" rx="1.5" fill="#4B82E6"/>
-                    <circle cx="32" cy="48" r="5" fill="#13846C"/>
+                    <rect x="0" y="34" width="46" height="28" rx="4" fill="#0B101D" stroke="rgba(255,255,255,0.18)"/>
+                    <rect x="10" y="43" width="10" height="10" rx="1.5" fill="#58D8FB"/>
+                    <circle cx="32" cy="48" r="5" fill="#5DE4B8"/>
 
-                    <rect x="52" y="34" width="46" height="28" rx="4" fill="#FFFFFF" stroke="#BCC4D6"/>
-                    <circle cx="67" cy="48" r="5" fill="#E5A93C"/>
-                    <rect x="79" y="43" width="10" height="10" rx="1.5" fill="#4B82E6"/>
+                    <rect x="52" y="34" width="46" height="28" rx="4" fill="#0B101D" stroke="rgba(255,255,255,0.18)"/>
+                    <circle cx="67" cy="48" r="5" fill="#F2C464"/>
+                    <rect x="79" y="43" width="10" height="10" rx="1.5" fill="#58D8FB"/>
 
-                    <rect x="104" y="34" width="46" height="28" rx="4" fill="#FFFFFF" stroke="#BCC4D6"/>
-                    <circle cx="119" cy="48" r="5" fill="#13846C"/>
-                    <rect x="131" y="43" width="10" height="10" rx="1.5" fill="#E5A93C"/>
+                    <rect x="104" y="34" width="46" height="28" rx="4" fill="#0B101D" stroke="rgba(255,255,255,0.18)"/>
+                    <circle cx="119" cy="48" r="5" fill="#5DE4B8"/>
+                    <rect x="131" y="43" width="10" height="10" rx="1.5" fill="#F2C464"/>
 
-                    <rect x="0" y="68" width="46" height="28" rx="4" fill="#FFFFFF" stroke="#BCC4D6"/>
-                    <polygon points="15,77 20,87 10,87" fill="#13846C"/>
-                    <rect x="27" y="77" width="10" height="10" rx="1.5" fill="#4B82E6"/>
+                    <rect x="0" y="68" width="46" height="28" rx="4" fill="#0B101D" stroke="rgba(255,255,255,0.18)"/>
+                    <polygon points="15,77 20,87 10,87" fill="#5DE4B8"/>
+                    <rect x="27" y="77" width="10" height="10" rx="1.5" fill="#58D8FB"/>
 
-                    <rect x="52" y="68" width="46" height="28" rx="4" fill="#FFFFFF" stroke="#BCC4D6"/>
-                    <rect x="62" y="77" width="10" height="10" rx="1.5" fill="#E5A93C"/>
-                    <polygon points="84,77 89,87 79,87" fill="#13846C"/>
+                    <rect x="52" y="68" width="46" height="28" rx="4" fill="#0B101D" stroke="rgba(255,255,255,0.18)"/>
+                    <rect x="62" y="77" width="10" height="10" rx="1.5" fill="#F2C464"/>
+                    <polygon points="84,77 89,87 79,87" fill="#5DE4B8"/>
 
-                    <rect x="104" y="68" width="46" height="28" rx="4" fill="#EEF1F7" stroke="#6E42AD" stroke-dasharray="3 2"/>
-                    <text x="127" y="87" text-anchor="middle" fill="#141724" font-size="14" font-family="Inter, sans-serif">?</text>
+                    <rect x="104" y="68" width="46" height="28" rx="4" fill="#131B2E" stroke="#BE6AEF" stroke-dasharray="3 2"/>
+                    <text x="127" y="87" text-anchor="middle" fill="#EEF2FB" font-size="14" font-family="Inter, sans-serif">?</text>
                   </g>
                 </svg>
               </div>
@@ -377,12 +390,12 @@
               <div class="family-label accent-mint">Geometric</div>
               <div class="family-canvas">
                 <svg viewBox="0 0 260 116" aria-label="Geometric diagram angle deduction example">
-                  <line x1="36" y1="86" x2="226" y2="86" stroke="#13846C" stroke-width="2" stroke-linecap="round"/>
-                  <polygon points="62,86 126,18 182,86" fill="rgba(132,210,192,0.06)" stroke="#13846C" stroke-width="2" stroke-linejoin="round"/>
-                  <text x="126" y="45" text-anchor="middle" fill="#141724" font-size="14" font-family="Inter, sans-serif">θ</text>
-                  <text x="86" y="79" text-anchor="middle" fill="#141724" font-size="12" font-family="JetBrains Mono, monospace">50°</text>
-                  <text x="206" y="79" text-anchor="middle" fill="#141724" font-size="12" font-family="JetBrains Mono, monospace">130°</text>
-                  <text x="130" y="108" text-anchor="middle" fill="#13846C" font-size="13" font-family="JetBrains Mono, monospace">θ = 80°</text>
+                  <line x1="36" y1="86" x2="226" y2="86" stroke="#5DE4B8" stroke-width="2" stroke-linecap="round"/>
+                  <polygon points="62,86 126,18 182,86" fill="rgba(132,210,192,0.06)" stroke="#5DE4B8" stroke-width="2" stroke-linejoin="round"/>
+                  <text x="126" y="45" text-anchor="middle" fill="#EEF2FB" font-size="14" font-family="Inter, sans-serif">θ</text>
+                  <text x="86" y="79" text-anchor="middle" fill="#EEF2FB" font-size="12" font-family="JetBrains Mono, monospace">50°</text>
+                  <text x="206" y="79" text-anchor="middle" fill="#EEF2FB" font-size="12" font-family="JetBrains Mono, monospace">130°</text>
+                  <text x="130" y="108" text-anchor="middle" fill="#5DE4B8" font-size="13" font-family="JetBrains Mono, monospace">θ = 80°</text>
                 </svg>
               </div>
               <p>Derive exact integer quantities from rendered geometry diagrams, bar charts, and coordinate graphs governed by hidden affine rules and trusted metric functions.</p>
@@ -393,9 +406,10 @@
     </section>
 
     <!-- METHOD SECTION: CO-EVOLVING LOOP + INTERACTIVE MIRROR VIEWS & REWARD -->
-    <section class="section" id="method">
+    <section class="section section-alt" id="method">
       <div class="container">
         <div class="section-head">
+          <span class="sec-eyebrow">03 · Method</span>
           <h2>How RuleZero Works</h2>
           <p>One shared VLM plays three co-evolving roles across 3 rounds (36 GRPO steps), closing the loop with verifiable execution and Modality Mirror Views.</p>
         </div>
@@ -538,6 +552,7 @@
     <section class="section" id="results">
       <div class="container">
         <div class="section-head">
+          <span class="sec-eyebrow">04 · Results</span>
           <h2>Stronger at Every Model Scale</h2>
           <p>Evaluated across 17 multimodal &amp; coding benchmarks spanning 6 capability domains on Qwen3.5 (4B, 9B, 27B). Each benchmark is averaged over 3 runs using official prompts.</p>
         </div>
@@ -621,9 +636,10 @@
     </section>
 
     <!-- IN-DEPTH ANALYSIS SECTION (Section 5, Tabbed) -->
-    <section class="section" id="analysis">
+    <section class="section section-alt" id="analysis">
       <div class="container">
         <div class="section-head">
+          <span class="sec-eyebrow">05 · Analysis</span>
           <h2>In-Depth Analysis</h2>
           <p>Why rule-first execution, Modality Mirror Views, and Synthesizer co-evolution are each essential for stable recursive self-improvement.</p>
         </div>
@@ -755,6 +771,7 @@
     <section class="section" id="tasks">
       <div class="container">
         <div class="section-head">
+          <span class="sec-eyebrow">06 · Generated Tasks</span>
           <h2>Self-Generated Task Gallery</h2>
           <p>Nine replayed training records autonomously proposed, synthesized, and verified by Qwen3.5-9B during RuleZero training (Appendix F). Click any card to inspect full resolution.</p>
         </div>
@@ -773,7 +790,7 @@
     </section>
 
     <!-- BIBTEX SECTION -->
-    <section class="section section-bibtex" id="bibtex">
+    <section class="section section-alt section-bibtex" id="bibtex">
       <div class="container">
         <div class="bibtex-card">
           <div class="bibtex-head">
@@ -823,6 +840,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
